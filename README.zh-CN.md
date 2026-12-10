@@ -48,6 +48,7 @@
 - 本项目**不改变**全局界 $526 \le f(11) \le 594$。
 - Erdős #1 的渐近猜想已由他人否证并形式化（Formal Conjectures `1.lean`、`tadamcz/erdos1`）；本项目研究的是有限维结构与局部刚性。
 - 查重记录见 [`NOVELTY.md`](NOVELTY.md)，进展与复现记录见 [`PROGRESS.md`](PROGRESS.md)。
+- **AI 辅助使用说明**：本项目在探索性 Python 搜索脚本、证明结构整理、Lean 4 形式化与 LaTeX 撰写过程中使用了 AI 编程与推理助手（OpenAI Codex 与 Google Antigravity）。所有主要数学结论均由 Lean 4.19.0 内核从零独立验证且仅依赖标准公理（见 `Audit.lean`），三项替换有限诊断由两套独立算法交叉复核（`probe3.py`），作者已全面审核全部数学表述、先例归属与代码，并对成果承担全部责任。
 
 ---
 

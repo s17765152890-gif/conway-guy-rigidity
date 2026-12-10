@@ -359,7 +359,13 @@ encodes simultaneously every $y \in [0, 717]$ that is either $\le x$, blocked by
 At height $y = 718$, the row predicate \lean{Class718.row a b x} checks that for every $a < b$ in $S_{11}$ and every $x < 718$, either one of the four forbidden-bit tests $x, 718, 718 - x, x + 718$ triggers, or $718 :: x :: C_{a,b}$ is a permutation of $F(t)$ for some $t \in P$. Evaluating all $55 \times 718$ rows by \lean{decide} proves exhaustiveness (\lean{Class718.exhaustive}); evaluating \lean{works (family t)} for all $15$ parameters $t \in P$ proves realization (\lean{Class718.realized}). Combining \lean{Lower.unique717} with \lean{Class718.classification} gives the complete characterization \lean{Class718.complete718}. Finally, summing elements shows $F(s) \sim_{\mathrm{Perm}} F(t) \implies s = t$ (\lean{Class718.distinctClasses}), $718 \notin S_{11}$ gives \lean{Class718.notSeed}, and \lean{Class718.fifteen} confirms $|P| = 15$ with no duplicates.
 
 \begin{remark}[{Why exactly $t \in [285, 302] \setminus \{286, 289, 301\}$?}]
-At $y = 718$ (the isolated hole immediately above Band 2 $[434, 717]$ of $C_9$), the condition $718 - x \notin [434, 717]$ forces $x \ge 285$, while the next forbidden band of $D(C_9)$ around $2u_{11} = 1188$ begins solidly at $1021 = 718 + 303$, cutting off $x + 718$ at $x \le 302$. The three isolated holes $t \in \{286, 289, 301\}$ fail because $718 + t$ or $718 - t$ hits isolated differences of $C_9$ (namely $718 - 286 = 432$, $718 - 289 = 429$, and $718 + 301 = 1019 \in D(C_9)$).
+For $C_9$ at $y = 718$ (the isolated hole immediately above Band~2 $[434, 717]$), the four-test criterion $x, 718 - x, 718 + x \notin D(C_9)$ restricts $x \in [1, 717]$ in three pieces:
+\begin{itemize}[leftmargin=1.5em]
+  \item $718 - x \notin [434, 717]$ (Band~2) forces $x \ge 285$;
+  \item for $303 \le x \le 569$, $x + 718$ falls in the contiguous forbidden block $[1021, 1287] \subseteq D(C_9)$;
+  \item for $570 \le x \le 717$ (where $x + 718$ exits $[1021, 1287]$, e.g.\ $583 + 718 = 1301 \notin D(C_9)$), $x$ itself lies in Band~2 $[434, 717] \subseteq D(C_9)$.
+\end{itemize}
+Together these force $x \in [285, 302]$. Inside $[285, 302]$, the three values $t \in \{286, 289, 301\}$ fail because $718 - 286 = 432$, $718 - 289 = 429$, and $718 + 301 = 1019$ belong to $D(C_9)$, leaving precisely the $15$ parameters in $P$. (The formal classification in Theorem~\ref{thm:class718} checks all four tests directly inside Lean's kernel and does not depend on this remark.)
 \end{remark}
 
 \section{Three-Replacement Diagnostics and Open Directions}
@@ -382,7 +388,7 @@ We intentionally did \emph{not} brute-force formalize these $165$ cores in Lean 
 
 \section{Formal Verification Architecture and Reproducibility}
 
-The complete Lean~4.19.0 formalization and computational verification suite are publicly archived at \url{https://github.com/s17765152890-gif/conway-guy-rigidity} (tag \lean{v1.0.1}, Apache-2.0 license). The project pins Lean~4.19.0 via \lean{lean-toolchain} and uses only core Lean~4 together with \lean{Mathlib.Data.Nat.Notation}.
+The complete Lean~4.19.0 formalization and computational verification suite are publicly archived at \url{https://github.com/s17765152890-gif/conway-guy-rigidity} (tag \lean{v1.0.2}, Apache-2.0 license). The project pins Lean~4.19.0 via \lean{lean-toolchain} and uses only core Lean~4 together with \lean{Mathlib.Data.Nat.Notation}.
 
 An automated verification harness (\lean{scripts/verify.py}, enforced by GitHub Actions CI on every push) performs four checks in sequence:
 \begin{enumerate}[label=\textup{(\arabic*)}]
@@ -391,6 +397,9 @@ An automated verification harness (\lean{scripts/verify.py}, enforced by GitHub 
   \item execution of \lean{Audit.lean}, checking that all $21$ exported declarations depend solely on standard Lean axioms (Table~\ref{tab:axioms});
   \item execution of the independent Python diagnostics (\lean{search.py}, \lean{overlap.py}, \lean{probe3.py}).
 \end{enumerate}
+
+\subsection*{AI assistance disclosure}
+AI coding and reasoning assistants (OpenAI Codex and Google Antigravity) were used to assist with exploratory Python search scripts, proof structuring, Lean~4 formalization, and LaTeX manuscript editing. Every main mathematical claim (Theorems~\ref{thm:swap}, \ref{thm:dichotomy}, \ref{thm:class718}, \ref{thm:coverage} and Proposition~\ref{prop:bands}) is independently machine-checked from scratch by the Lean~4.19.0 kernel with standard axioms only (Table~\ref{tab:axioms}), and the separate finite diagnostic in Observation~\ref{obs:three} is verified by two independent deterministic algorithms in \lean{probe3.py}. The author reviewed all mathematical statements, prior-art attributions, code, and exposition, and takes full responsibility for the paper.
 
 \begin{table}[ht]
 \centering
@@ -462,7 +471,7 @@ OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, Sequ
 OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, Sequence A276661 (least maximum element of an $n$-element sum-distinct set), \url{https://oeis.org/A276661}.
 
 \bibitem{Repo}
-L.~Shen, \emph{Conway--Guy Rigidity: Machine-Checked Lean~4 Proofs for Distinct Subset Sums}, v1.0.1, GitHub repository, \url{https://github.com/s17765152890-gif/conway-guy-rigidity} (2026).
+L.~Shen, \emph{Conway--Guy Rigidity: Machine-Checked Lean~4 Proofs for Distinct Subset Sums}, v1.0.2, GitHub repository, \url{https://github.com/s17765152890-gif/conway-guy-rigidity} (2026).
 
 \end{thebibliography}
 
