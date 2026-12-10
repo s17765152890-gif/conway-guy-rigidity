@@ -1,0 +1,34 @@
+# 2026-12-10 首轮实测
+shenlePC，E 盘初始空余 1597943255040 字节。elan 4.5.0；Lean 4.19.0，提交 6caaee842e94。run.cmd 已成功构建并打印 knownGood 和 knownCollision 均不依赖公理。运行结果 (16, false)。Python 搜索 4136 个保序候选，hits=0，仅覆盖指定邻域。
+下一批：先读 Notik (arXiv:2611.17360) 的 chamber 定义；区分搜索中改变子集和排序的候选与已知最优区域，再决定批次。
+## 第二批 · 九元交集下的精确极值
+种子 S=(285,433,510,550,570,581,587,590,592,593,594)。对所有与 S 不同且至少保留其中九项的 11 元正整数互异子集和集，最小可能的最大元素为 718。因而任何把 594 降低的构造必须替换至少三项。该约束横跨所有子集和排序，替换值可以移到任意位置。
+证明：固定任一九元核心 B（共 55 种）。设 T 为它的 512 个子集和，D=T−T。加入 1≤x<y≤718 后，子集和分成 T、T+x、T+y、T+x+y。四组两两不交当且仅当 x、y、y−x、x+y 均不在 D。核心内部已无碰撞。按此充要条件逐核心穷尽；独立验证器直接插入两项，按整数位集检测重叠，并逐核心比较全部可行对。任意较小反例必含一个已检查的核心；大于 718 的候选不影响极小值。
+输出：剔除种子并按集合去重后，在上限 718 内恰有 15 组，最大值均为 718。它们均为 {t,510,550,570,581,587,590,592,593,594,718}，t 取 285、287、288、290 至 300 或 302。排序确有变化：按升序编号，第 2 和第 11 项之和与第 3 和第 4 项之和比较，原集是 1027<1060；t=285 的见证是 1228>1120。
+查重记录见 NOVELTY.md。此局部界未改变全局 f(11) 的公开上界。下一步避免继续扫描一项、二项替换；优先探索具有不同核心且符号关系可解释的构造。每次先查重。
+形式证书 Overlap.witness718 已通过 Lean 4.19 内核检查，#print axioms 仅列标准公理 propext。其可复用引理 checked 证明按二进制位分组后每组至多一项即可推出原列表无重复。55 核心的下界与全部达到界的分类由上述有限证明和两个 Python 实现核验，尚未整体形式化。
+
+## 第三批 · 718 局部下界已由内核验证
+2026-12-10，shenlePC，run.cmd lower 退出 0。Lower.unique717 证明替换至多两项、各项 ≤717 的互异子集和集必与 seed 互为排列。Lower.exclude593 证明同邻域在各项 ≤593 时必有碰撞。TwoReplacements 删除任意两个不同种子元素并插回两个递增正整数，允许插回原项及任意排列；任意保留九项的 11 元集合均可如此表示。结合上一批的 718 见证得到精确局部极值。达到界的全部 15 个集合的分类仍为双算法有限验证。
+Lower.lean 从有符号子集差位掩码的定义归纳导出真实碰撞见证，再证明四种差值测试的必要性。对每一对删除项，在 Lean 内由 decide 检查预筛后的整行覆盖，位 y 编码所有第二插入值；无需 Python 输入。11 个独立块包含 55 个九元核心。三个声明 core717、unique717、exclude593 的 #print axioms 均为 [propext, Classical.choice, Quot.sound]。Lower.lean SHA256 8A45BF29F663FA29F2EDB00B53996FAD72DA2CE6527DECDDA9897AD3002571FD。
+
+## 第四批 · 718 处 15 族完整内核分类 + 三项替换与双禁忌带结构诊断
+2026-12-11，shenlePC，接力完成并复核 `Class718.lean`（在 Codex 已生成的 15 族分类基础上补齐 `notSeed`、`seed_valid` 与合并 `Lower.unique717` 的全量总分类定理 `complete718`）。实测 `run.cmd class718` 退出码 0（耗时 29s，无 `sorry`/`admit`/`native_decide`）。
+- **Lean 内核验证结果**：
+  - `Class718.classification`：在 `TwoReplacements l` 下，`Attains l`（含 718、各项 ≤718、子集和互异）当且仅当 `∃ t ∈ params, l.Perm (family t)`。
+  - `Class718.complete718`：在 `TwoReplacements l` 下，`(∀ z ∈ l, z ≤ 718) ∧ (sums l).Nodup` 当且仅当 `l.Perm seed ∨ ∃ t ∈ params, l.Perm (family t)`。
+  - `Class718.realized`（15 族逐一成立）、`Class718.fifteen`（长度 15 且无重复）、`Class718.distinctClasses`（15 族两两互不为排列）、`Class718.notSeed`（均不与 `seed` 互为排列）。
+  - `#print axioms`：`classification`/`complete718`/`realized` 均为 `[propext, Classical.choice, Quot.sound]`，`fifteen` 无公理依赖，`distinctClasses` 为 `[propext]`，`notSeed` 为 `[propext, Quot.sound]`。`Class718.lean` SHA256 `6B7C07C42CAF72F843BA39C9765FD4ACF54019E6FA6B424B9E426F96B1F1C068`。
+- **双算法有限计算诊断（`probe3.py`，SHA256 `E55C06CB41931CED931CBA15F4E6F3F4B7214CC2D37BB877216BA8BB9FC920C4`，耗时 16.83s，未形式化）**：
+  - 穷尽 $S_{11}$ 全部 165 个 8 元核心（三项替换）至上限 718，两套独立算法（位集扩展 vs 差集掩码）逐核完全一致：`≤717` 仍无任何非 `seed` 解；最小非 `seed` 最大元素仍锁死在 **718**；718 处共 18 个非 `seed` 解（原 15 个两项替换解 + 仅 3 个 overlap=8 新解，均含 718 且新增项由 $148 = a_1 - a_0$ 的倍数 `{148, 296, 444}` 构成，分别是删 `{285,570,581}` 换 `{148,296,718}`、删 `{285,433,570}` 换 `{148,296,718}`、删 `{285,570,581}` 换 `{296,444,718}`）。因此要把 594 降低至少需要替换 **四项**。
+  - 跨维（$n = 5 \dots 15$）检验 Conway–Guy 集尾部核 $C_{n-2} = S_n \setminus \{a_0, a_1\}$：在全部 11 个维度上均成立双连续禁忌带 $[1, a_1 - a_0 - 1] \subseteq D(C_{n-2})$ 与 $[a_1 + 1, a_0 + a_1 - 1] \subseteq D(C_{n-2})$ 且 $a_0 + a_1 \notin D(C_{n-2})$。仅由两条不等式即解释了 $718 = 285 + 433$ 的来源，并精确区分 $3(a_1 - a_0) > a_1$（唯一锁死 $(a_0, a_1)$）与 $3(a_1 - a_0) = a_1$（$n = 5, 8, 12, 17, \dots$，由通用初等引理 $\{2d, 3d\} \mapsto \{d, 2d\}$ 产生同高度孪生解）。
+- **查重与下一步判断**（详见 `NOVELTY.md`）：截至 2026-12-11 未见公开重复；未改变全局界 $526 \le f(11) \le 594$。不建议把 165 核三项替换简单复制成更大规模的 Lean `decide` 穷举；下一步优先推进**面向一般维数 $n$ 的 Conway–Guy 尾部双禁忌带挤压定理与 $\{2d, 3d\} \mapsto \{d, 2d\}$ 孪生判据**的 Lean 形式化（结构性证明，不靠单维穷举）。
+
+## 第五批 · 一般维数 $n \ge 5$ 全维数结构定理形式化与开源发布打包
+2026-12-11，shenlePC，完成全维数零穷举证明 `ConwayGuy.lean`、中央公理审计 `Audit.lean`、端到端验证脚本 `scripts/verify.py`、GitHub Actions CI（`.github/workflows/ci.yml`）、双语学术 README（`README.md` / `README.zh-CN.md`）、`LICENSE`（Apache-2.0）与 `CITATION.cff`。
+- **Lean 内核验证结果（`ConwayGuy.lean`，零穷举、覆盖全部 $n \ge 5$）**：
+  - `ConwayGuy.swap_3d_to_d`：通用 `{2d, 3d} ↦ {d, 2d}` 保子集和互异引理（公理 `[propext, Quot.sound]`）。
+  - `ConwayGuy.cg_coverage`：对所有 $m \ge 0$ 与 $0 \le k \le m + 1$，偏置 $k$ 有符号子集和精确覆盖 $[L(m,k), R(m,k)]$（由两条三角数步进引理 `cgR_shift` 与逐项支配 `overlap_bound` 闭合）。
+  - `ConwayGuy.band1_forbidden` / `ConwayGuy.band2_forbidden`：对所有 $n \ge 5$，尾部核 $C_{n-2}$ 完整覆盖双禁忌带 $[1, a_1 - a_0 - 1]$ 与 $[a_1 + 1, a_0 + a_1 - 1]$。
+  - `ConwayGuy.tail_rigidity_dichotomy` / `ConwayGuy.tail_unique_non_step` / `ConwayGuy.tail_twin_exists`：全部 $n \ge 5$ 的精确二分刚性与孪生存在定理，并在 `cg_n11_params` / `cg_n12_step` 与 $n = 11$（718）和 $n = 12$（1164 步进孪生）对接。
+- **全仓端到端验收**：见 `run.cmd all` / `python scripts/verify.py`（静态违禁词扫描 + 全 5 模块 `lake build` + `Audit.lean` 公理审查 + 全部 Python 独立验证脚本）。

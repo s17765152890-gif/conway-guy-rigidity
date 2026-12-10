@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Conway–Guy Rigidity: Machine-Checked Lean 4 Proofs for Distinct Subset Sums"
+message: "If you reference these Lean 4 formalizations or structural results, please cite this repository."
+type: software
+authors:
+  - family-names: Shen
+    given-names: Le
+    alias: s17765152890-gif
+repository-code: "https://github.com/s17765152890-gif/conway-guy-rigidity"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-11"
+keywords:
+  - lean4
+  - formal-verification
+  - distinct-subset-sums
+  - conway-guy-sequence
+  - erdos-problem-1
+  - combinatorics

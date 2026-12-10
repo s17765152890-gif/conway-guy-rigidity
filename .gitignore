@@ -1,0 +1,15 @@
+# Local Lean toolchain & Lake build cache
+.elan/
+.lake/
+.setup/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
