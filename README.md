@@ -21,20 +21,20 @@ All Lean theorems are verified directly by the Lean 4.19.0 kernel with **no `sor
 
 A finite set of positive integers $A$ is **sum-distinct** (or *dissociated*) if all $2^{|A|}$ subset sums of $A$ are pairwise distinct. Let $f(n)$ denote the minimum possible maximum element of an $n$-element sum-distinct set of positive integers ([OEIS A276661](https://oeis.org/A276661)).
 
-The Conway–Guy sequence $u_0 = 0,\ u_1 = 1,\ u_n = 2u_{n-1} - u_{p(n)}$ ([OEIS A005318](https://oeis.org/A005318)), where $p(n) = n - r(n)$ and $r(n) = \operatorname{round}(\sqrt{2n})$, produces the $n$-element Conway–Guy set:
+The Conway–Guy sequence $u_0 = 0,\ u_1 = 1,\ u_n = 2u_{n-1} - u_{p(n)}$ ([OEIS A005318](https://oeis.org/A005318)), where $p(n) = n - r(n) = n - 1 - \operatorname{round}(\sqrt{2(n-1)})$ and $r(n) = 1 + \operatorname{round}(\sqrt{2(n-1)})$ ($n \ge 2$), produces the $n$-element Conway–Guy set:
 $$S_n = \{u_n - u_{n-1},\ u_n - u_{n-2},\ \dots,\ u_n - u_0\} = \{a_0(n) < a_1(n) < \dots < a_{n-1}(n) = u_n\}.$$
 For $n = 11$, $u_{11} = 594$ gives the public upper bound $f(11) \le 594$ while the exact value of $f(11)$ remains open ([OEIS A201052](https://oeis.org/A201052)).
 
-### Result A — All-$n$ Structural Rigidity & Twin Dichotomy (`ConwayGuy.lean`, Lean 4, zero enumeration)
+### Result A — All-$n$ Tail Extension Dichotomy & Formalized Lunnon Bounds (`ConwayGuy.lean`, Lean 4, zero enumeration)
 
 Let $C_{n-2} = S_n \setminus \{a_0(n), a_1(n)\}$ denote the top $(n - 2)$ elements of $S_n$. For **every $n \ge 5$**:
 
-- **Double Forbidden-Band Theorem (`band1_forbidden`, `band2_forbidden`)**: Every integer in
+- **Double Forbidden Bands, after Lunnon (1988, Theorem 3.9) (`band1_forbidden`, `band2_forbidden`)**: Self-contained Lean 4 formalization of the Lunnon-type signed subset-sum interval bounds showing that every integer in
   $$[1,\ a_1(n) - a_0(n) - 1] \quad \text{and} \quad [a_1(n) + 1,\ a_0(n) + a_1(n) - 1]$$
   is a difference of two subset sums of $C_{n-2}$.
-- **Sharp Dichotomy Theorem (`tail_rigidity_dichotomy`, `tail_unique_non_step`, `tail_twin_exists`)**: For any $0 < x < y < a_0(n) + a_1(n)$ such that $C_{n-2} \cup \{x, y\}$ is sum-distinct:
+- **Sharp Two-Element Extension Dichotomy (`tail_rigidity_dichotomy`, `tail_unique_non_step`, `tail_twin_exists`)**: For any $x, y \in \mathbb{N} \setminus C_{n-2}$ with $0 < x < y < a_0(n) + a_1(n)$ such that the $n$-element set $C_{n-2} \cup \{x, y\}$ is sum-distinct:
   1. If $p(n) \ne p(n - 1)$ (all $n \ge 5$ outside the triangular transition points $n \notin \{5, 8, 12, 17, 23, \dots\}$), then **$(x, y) = (a_0(n), a_1(n))$ uniquely**.
-  2. If $p(n) = p(n - 1)$ ($n = \binom{k}{2} + 2 \in \{5, 8, 12, 17, 23, \dots\}$), then **either $(x, y) = (a_0(n), a_1(n))$ or $(x, y) = (a_1(n) - a_0(n), a_0(n))$**. Moreover, by the universal `{2d, 3d} ↦ {d, 2d}` swap lemma (`swap_3d_to_d`), this same-height twin is guaranteed to be sum-distinct whenever $S_n$ is sum-distinct.
+  2. If $p(n) = p(n - 1)$ ($n = \binom{k}{2} + 2 \in \{5, 8, 12, 17, 23, \dots\}$), then **either $(x, y) = (a_0(n), a_1(n))$ or $(x, y) = (a_1(n) - a_0(n), a_0(n))$**. Moreover, by the universal `{2d, 3d} ↦ {d, 2d}` swap lemma (`swap_3d_to_d`), this same-height twin is guaranteed to be sum-distinct whenever $S_n$ is sum-distinct (unifying the known twins at $n = 5, 8$ in OEIS A096858 / A276661).
 
 Instantiating at $n = 11$ yields $a_0(11) = 285$, $a_1(11) = 433$, $a_0(11) + a_1(11) = 718$, and $p(11) = 6 \ne 5 = p(10)$, giving a **conceptual, zero-search explanation** of why `718` emerges as the exact rigidity threshold for $S_{11}$.
 
@@ -66,9 +66,9 @@ Every declaration below is checked by [`Audit.lean`](Audit.lean) and enforced by
 | Module | Lean Declaration | Statement Summary | Axioms |
 | :--- | :--- | :--- | :--- |
 | [`ConwayGuy.lean`](ConwayGuy.lean) | `ConwayGuy.swap_3d_to_d` | Universal `{2d, 3d} ↦ {d, 2d}` swap preserves distinct subset sums | `propext`, `Quot.sound` |
-| [`ConwayGuy.lean`](ConwayGuy.lean) | `ConwayGuy.cg_coverage` | Exact inductive coverage of bias-$k$ signed sums $[L(m,k), R(m,k)]$ for all $m \ge 0, k \le m+1$ | Standard (`propext`, `Classical.choice`, `Quot.sound`) |
-| [`ConwayGuy.lean`](ConwayGuy.lean) | `ConwayGuy.band1_forbidden` | Band 1: $[1, a_1(n) - a_0(n) - 1] \subseteq D(C_{n-2})$ for all $n \ge 5$ | Standard |
-| [`ConwayGuy.lean`](ConwayGuy.lean) | `ConwayGuy.band2_forbidden` | Band 2: $[a_1(n) + 1, a_0(n) + a_1(n) - 1] \subseteq D(C_{n-2})$ for all $n \ge 5$ | Standard |
+| [`ConwayGuy.lean`](ConwayGuy.lean) | `ConwayGuy.cg_coverage` | Formalization of Lunnon (1988, Thm. 3.9) bias-$k$ signed-sum coverage $[L(m,k), R(m,k)]$ for all $m \ge 0, k \le m+1$ | Standard (`propext`, `Classical.choice`, `Quot.sound`) |
+| [`ConwayGuy.lean`](ConwayGuy.lean) | `ConwayGuy.band1_forbidden` | Band 1 (after Lunnon 1988, Thm. 3.9): $[1, a_1(n) - a_0(n) - 1] \subseteq D(C_{n-2})$ for all $n \ge 5$ | Standard |
+| [`ConwayGuy.lean`](ConwayGuy.lean) | `ConwayGuy.band2_forbidden` | Band 2 (after Lunnon 1988, Thm. 3.9): $[a_1(n) + 1, a_0(n) + a_1(n) - 1] \subseteq D(C_{n-2})$ for all $n \ge 5$ | Standard |
 | [`ConwayGuy.lean`](ConwayGuy.lean) | `ConwayGuy.tail_rigidity_dichotomy` | Sharp all-$n$ ($n \ge 5$) rigidity & twin dichotomy below $a_0(n) + a_1(n)$ | Standard |
 | [`ConwayGuy.lean`](ConwayGuy.lean) | `ConwayGuy.tail_unique_non_step` | Uniqueness of $(a_0(n), a_1(n))$ whenever $p(n) \ne p(n-1)$ | Standard |
 | [`ConwayGuy.lean`](ConwayGuy.lean) | `ConwayGuy.tail_twin_exists` | Existence of same-height twin at every triangular step $p(n) = p(n-1)$ | `propext`, `Quot.sound` |
@@ -86,7 +86,7 @@ Every declaration below is checked by [`Audit.lean`](Audit.lean) and enforced by
 
 ## 3. Proof Architecture of the All-$n$ Theorem
 
-The core of [`ConwayGuy.lean`](ConwayGuy.lean) avoids all finite case-splitting by tracking the set $S_k(m)$ of bias-$k$ signed subset sums $\sum_{j=0}^{m} \varepsilon_j u_j$ ($\varepsilon_j \in \{-1, 0, 1\}$, $\sum \varepsilon_j = k$). We prove by induction on $m$ that for every $0 \le k \le m + 1$,
+Formalizing the bias-$k$ signed-sum interval coverage of Lunnon (1988, Theorem 3.9), the core of [`ConwayGuy.lean`](ConwayGuy.lean) avoids all finite case-splitting by tracking the set $S_k(m)$ of bias-$k$ signed subset sums $\sum_{j=0}^{m} \varepsilon_j u_j$ ($\varepsilon_j \in \{-1, 0, 1\}$, $\sum \varepsilon_j = k$). We prove by induction on $m$ that for every $0 \le k \le m + 1$,
 $$[L(m, k),\ R(m, k)] \subseteq S_k(m),$$
 where
 $$L(m, k) = 1 + \sum_{j=1}^{k+1} u_{m+j} - u_{m+k+2}, \qquad R(m, 0) = u_{m+2} - u_{m+1} - 1, \qquad R(m, k) = u_{m+2-k} - 1 + \sum_{j=m+2-k}^{m} u_j \ \ (k \ge 1).$$
@@ -105,7 +105,7 @@ $$L(m, k) = 1 + \sum_{j=1}^{k+1} u_{m+j} - u_{m+k+2}, \qquad R(m, 0) = u_{m+2} -
 - **Global bounds unchanged**: Nothing in this repository alters the global bounds $526 \le f(11) \le 594$.
 - **Asymptotic conjecture**: Erdős Problem #1's asymptotic conjecture ($f(n) \gg 2^n$) has already been disproved and formally verified elsewhere ([Formal Conjectures `1.lean`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1.lean), [`tadamcz/erdos1`](https://github.com/tadamcz/erdos1)). This repository studies finite-dimensional structure and local rigidity around Conway–Guy sets.
 - **Strict separation of proof tiers**: Only Results A and B (`*.lean`) are machine-checked in Lean 4. Result C (`probe3.py`) is an independent dual-algorithm finite computation and is explicitly separated from Lean theorems.
-- **Novelty scope**: As documented in [`NOVELTY.md`](NOVELTY.md), no public overlap was found as of 2026-12-11 across the checked literature, OEIS entries, and public repositories; this does not rule out unpublished work.
+- **Prior-art & novelty scope**: The bias-$k$ interval coverage and resulting double forbidden bands follow from Lunnon (1988, Theorem 3.9), and individual same-height twins at $n = 5, 8$ appear in OEIS A096858 / A276661. As documented in [`NOVELTY.md`](NOVELTY.md), our contributions are the self-contained Lean 4 formalization, the all-$n$ two-element tail-extension dichotomy with the universal `{2d, 3d} ↦ {d, 2d}` swap lemma, and the machine-checked $n = 11$ cross-chamber 15-class classification. No public overlap with these contributions was found as of 2026-12-11; this does not rule out unpublished work.
 
 ---
 
@@ -166,4 +166,4 @@ run.cmd audit      :: run Audit.lean axiom check
 - **S. Costa and S. Della Fiore**, *Lower bounds for the Erdős distinct subset sums problem* ([arXiv:2609.27941](https://arxiv.org/abs/2609.27941)).
 - **E. Notik**, *Positive Dual Certificates for Real Separated Subset Sums: Chamber Optimality of the Conway–Guy and Bohman Sets, and Exact Values up to Eight* ([arXiv:2611.17360](https://arxiv.org/abs/2611.17360)).
 - **Google DeepMind Formal Conjectures**, [`ErdosProblems/1.lean`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1.lean); **T. Adamczewski**, [`tadamcz/erdos1`](https://github.com/tadamcz/erdos1); **P. W. Dyson**, [`pwdyson/erdos_1`](https://github.com/pwdyson/erdos_1).
-- **OEIS**: [A276661](https://oeis.org/A276661), [A201052](https://oeis.org/A201052), [A005318](https://oeis.org/A005318); **T. Bloom**, [Erdős Problem #1](https://www.erdosproblems.com/1).
+- **OEIS**: [A276661](https://oeis.org/A276661), [A096858](https://oeis.org/A096858), [A201052](https://oeis.org/A201052), [A005318](https://oeis.org/A005318); **T. Bloom**, [Erdős Problem #1](https://www.erdosproblems.com/1).

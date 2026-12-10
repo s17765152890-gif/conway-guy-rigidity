@@ -19,14 +19,14 @@
 
 ## 核心成果分级说明
 
-### 1. 全维数结构定理（[`ConwayGuy.lean`](ConwayGuy.lean)，Lean 4 内核验证，零穷举）
+### 1. 全维数二项扩展二分与 Lunnon 区间覆盖形式化（[`ConwayGuy.lean`](ConwayGuy.lean)，Lean 4 内核验证，零穷举）
 
-记 Conway–Guy 序列 $u_0 = 0,\ u_1 = 1,\ u_n = 2 u_{n-1} - u_{p(n)}$（其中 $p(n) = n - r(n)$，$r(n) = \operatorname{round}(\sqrt{2n})$），第 $n$ 阶 Conway–Guy 集合为 $S_n = \{a_0(n) < a_1(n) < \dots < a_{n-1}(n) = u_n\}$，去掉最小两项得到顶部 $(n-2)$ 尾部核 $C_{n-2}$。对**任意 $n \ge 5$**：
+记 Conway–Guy 序列 $u_0 = 0,\ u_1 = 1,\ u_n = 2 u_{n-1} - u_{p(n)}$（其中 $p(n) = n - r(n) = n - 1 - \operatorname{round}(\sqrt{2(n-1)})$，$r(n) = 1 + \operatorname{round}(\sqrt{2(n-1)})$，$n \ge 2$），第 $n$ 阶 Conway–Guy 集合为 $S_n = \{a_0(n) < a_1(n) < \dots < a_{n-1}(n) = u_n\}$，去掉最小两项得到顶部 $(n-2)$ 尾部核 $C_{n-2}$。对**任意 $n \ge 5$**：
 
-- **双连续禁忌带定理（`band1_forbidden`、`band2_forbidden`）**：区间 $[1,\ a_1(n) - a_0(n) - 1]$ 与 $[a_1(n) + 1,\ a_0(n) + a_1(n) - 1]$ 中的每一个整数，均为 $C_{n-2}$ 的两个子集和之差。
-- **精确二分刚性定理（`tail_rigidity_dichotomy`、`tail_unique_non_step`、`tail_twin_exists`）**：对任意 $0 < x < y < a_0(n) + a_1(n)$，若 $C_{n-2} \cup \{x, y\}$ 子集和互异：
+- **双连续禁忌带（源自 Lunnon 1988 Theorem 3.9，本文提供自包含 Lean 4 形式化：`band1_forbidden`、`band2_forbidden`）**：区间 $[1,\ a_1(n) - a_0(n) - 1]$ 与 $[a_1(n) + 1,\ a_0(n) + a_1(n) - 1]$ 中的每一个整数，均为 $C_{n-2}$ 的两个子集和之差。
+- **二项扩展精确二分定理（`tail_rigidity_dichotomy`、`tail_unique_non_step`、`tail_twin_exists`）**：对任意 $x, y \in \mathbb{N} \setminus C_{n-2}$ 且 $0 < x < y < a_0(n) + a_1(n)$，若 $n$ 元集 $C_{n-2} \cup \{x, y\}$ 子集和互异：
   1. 当 $p(n) \ne p(n - 1)$（一切非三角数步进点 $n \notin \{5, 8, 12, 17, 23, \dots\}$）时，**唯一强制 $(x, y) = (a_0(n), a_1(n))$**；
-  2. 当 $p(n) = p(n - 1)$（恰在 $n = 5, 8, 12, 17, 23, \dots$）时，只可能为原解 $(a_0(n), a_1(n))$ 或同高度孪生解 $(a_1(n) - a_0(n), a_0(n))$，且由通用引理 `{2d, 3d} ↦ {d, 2d}`（`swap_3d_to_d`）保证只要 $S_n$ 互异，该孪生解必然成立。
+  2. 当 $p(n) = p(n - 1)$（恰在 $n = 5, 8, 12, 17, 23, \dots$）时，只可能为原解 $(a_0(n), a_1(n))$ 或同高度孪生解 $(a_1(n) - a_0(n), a_0(n))$，且由通用引理 `{2d, 3d} ↦ {d, 2d}`（`swap_3d_to_d`）保证只要 $S_n$ 互异，该孪生解必然成立（统一解释了 OEIS A096858 / A276661 中已知的 $n = 5, 8$ 孪生解）。
 
 代入 $n = 11$ 即得 $a_0(11)=285,\ a_1(11)=433,\ a_0+a_1=718,\ p(11) \ne p(10)$，从概念上无搜索地解释了为何 `718` 是 $S_{11}$ 的局部刚性阈值。
 

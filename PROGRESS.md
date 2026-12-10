@@ -32,3 +32,9 @@ Lower.lean 从有符号子集差位掩码的定义归纳导出真实碰撞见证
   - `ConwayGuy.band1_forbidden` / `ConwayGuy.band2_forbidden`：对所有 $n \ge 5$，尾部核 $C_{n-2}$ 完整覆盖双禁忌带 $[1, a_1 - a_0 - 1]$ 与 $[a_1 + 1, a_0 + a_1 - 1]$。
   - `ConwayGuy.tail_rigidity_dichotomy` / `ConwayGuy.tail_unique_non_step` / `ConwayGuy.tail_twin_exists`：全部 $n \ge 5$ 的精确二分刚性与孪生存在定理，并在 `cg_n11_params` / `cg_n12_step` 与 $n = 11$（718）和 $n = 12$（1164 步进孪生）对接。
 - **全仓端到端验收**：见 `run.cmd all` / `python scripts/verify.py`（静态违禁词扫描 + 全 5 模块 `lake build` + `Audit.lean` 公理审查 + 全部 Python 独立验证脚本）。
+
+## 第六批 · v1.0.1 严谨性与先例归功修订
+2026-12-11，根据外部同行复核对论文（`paper/main.tex`）、代码注释（`ConwayGuy.lean`）及仓库文档（`README.md`、`README.zh-CN.md`、`NOVELTY.md`、`CITATION.cff`、`lakefile.toml`）完成三项修正（Lean 形式化内核定理与证明逻辑均未发现漏洞，无需改动证明）：
+1. **递推下标修正**：修正正文中误写的 $p(n) = n - \operatorname{round}(\sqrt{2n})$（会导致 $u_3 = 3$ 而非 $4$），统一为精确形式 $r(n) = 1 + \operatorname{round}(\sqrt{2(n-1)})$、$p(n) = n - 1 - \operatorname{round}(\sqrt{2(n-1)})$（$n \ge 2$），与 `ConwayGuy.triStart` 定义完全一致。
+2. **集合并表述补全不交前提**：摘要、引言与定理 1.3 的集合记法 $C_{n-2} \cup \{x, y\}$ 明确补充 $x, y \in \mathbb{N} \setminus C_{n-2}$（等价于 $|C_{n-2} \cup \{x, y\}| = n$），消除与 Lean 列表实现 `sums (y :: x :: cgTail n)` 之间的表述缝隙。
+3. **先例归功与贡献重校准**：明确将偏置 $k$ 有符号子集和覆盖及双禁忌带（Proposition 1.2 / Theorem 2.4）归功于 **Lunnon (1988, *Math. Comp.* 50(181), Theorem 3.9)**，并引用 **OEIS A096858 / A276661** 中已知的 $n = 5, 8$ 同高度孪生解；论文标题与贡献聚焦于全维数两项扩展二分结论（含通用 $\{2d, 3d\} \mapsto \{d, 2d\}$ 交换引理）、Lunnon 界的独立 Lean 4 形式化，以及 $n = 11$ 跨 chamber 15 族完整内核分类。

@@ -22,7 +22,7 @@
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\lean}[1]{\texttt{#1}}
 
-\title[Conway--Guy Tail Rigidity and an $n=11$ Classification]{Double Forbidden-Band Rigidity and Twin Dichotomy for Conway--Guy Tails, with a Machine-Checked Classification for $n = 11$}
+\title[Conway--Guy Extension Dichotomy and an $n=11$ Classification]{Two-Element Extension Dichotomy for Conway--Guy Tails and a Machine-Checked Classification for $n = 11$}
 
 \author{Le Shen}
 \address{School of Ocean Science and Engineering, Shanghai Maritime University, Shanghai, China}
@@ -35,11 +35,11 @@
 \begin{document}
 
 \begin{abstract}
-A finite set of positive integers is \emph{sum-distinct} if all of its subset sums are pairwise distinct. For the classical Conway--Guy sequence $u_0 = 0$, $u_1 = 1$, $u_n = 2u_{n-1} - u_{p(n)}$ where $p(n) = n - \operatorname{round}(\sqrt{2n})$, let $S_n = \{a_0(n) < a_1(n) < \dots < a_{n-1}(n) = u_n\}$ be the $n$-element Conway--Guy set ($a_i(n) = u_n - u_{n-1-i}$) and let $C_{n-2} = S_n \setminus \{a_0(n), a_1(n)\}$ be its top $(n-2)$-element tail.
+A finite set of positive integers is \emph{sum-distinct} if all of its subset sums are pairwise distinct. For the Conway--Guy sequence $u_0 = 0$, $u_1 = 1$, $u_n = 2u_{n-1} - u_{p(n)}$ with $p(n) = n - 1 - \operatorname{round}(\sqrt{2(n-1)})$ ($n \ge 2$), let $S_n = \{a_0(n) < a_1(n) < \dots < a_{n-1}(n) = u_n\}$ be the $n$-element Conway--Guy set ($a_i(n) = u_n - u_{n-1-i}$) and $C_{n-2} = S_n \setminus \{a_0(n), a_1(n)\}$ its top $(n-2)$-element tail.
 
-We prove uniformly for all $n \ge 5$, by elementary induction without case enumeration, that the signed subset-sum difference set of $C_{n-2}$ contains two contiguous forbidden bands $[1, a_1(n)-a_0(n)-1]$ and $[a_1(n)+1, a_0(n)+a_1(n)-1]$. This yields a sharp dichotomy for every sum-distinct extension $C_{n-2} \cup \{x, y\}$ with $0 < x < y < a_0(n) + a_1(n)$: away from the triangular transitions $p(n) = p(n-1)$ ($n \in \{5, 8, 12, 17, 23, \dots\}$), $(x, y) = (a_0(n), a_1(n))$ is unique; at every triangular transition, the only alternative is the same-height twin $(a_1(n) - a_0(n), a_0(n))$, which always exists by a universal $\{2d, 3d\} \mapsto \{d, 2d\}$ swap lemma.
+Building on the signed subset-sum interval bounds of Lunnon (1988, Theorem~3.9), we give a self-contained Lean~4 formalization of the resulting two contiguous forbidden bands $[1, a_1(n)-a_0(n)-1]$ and $[a_1(n)+1, a_0(n)+a_1(n)-1]$ in the difference set of $C_{n-2}$ for all $n \ge 5$. From these bands we derive a sharp all-$n$ dichotomy for every $n$-element sum-distinct extension $C_{n-2} \cup \{x, y\}$ with $x, y \notin C_{n-2}$ and $0 < x < y < a_0(n) + a_1(n)$: away from the triangular transitions $p(n) = p(n-1)$ ($n \in \{5, 8, 12, 17, 23, \dots\}$), $(x, y) = (a_0(n), a_1(n))$ is unique; at every transition, the sole alternative is the same-height twin $(a_1(n) - a_0(n), a_0(n))$, which always exists by a universal $\{2d, 3d\} \mapsto \{d, 2d\}$ swap lemma (unifying the known twins at $n = 5, 8$).
 
-For $n = 11$ ($u_{11} = 594$, $a_0 + a_1 = 718$), we further establish across all $\binom{11}{2} = 55$ nine-element cores, allowing arbitrary permutations, unbounded replacement magnitudes, and changes of subset-sum ordering, that every sum-distinct set sharing at least nine elements with $S_{11}$ and bounded by $718$ is either $S_{11}$ itself or one of exactly $15$ explicit sets attaining maximum $718$. All main theorems are formally verified by the Lean~4.19.0 kernel using only standard axioms (zero \lean{sorry}, \lean{admit}, or \lean{native\_decide}). We also report a dual-verified finite computation (not formalized in Lean) showing that even under three replacements ($165$ eight-element cores), the minimum non-seed maximum remains $718$. Neither result alters the global bounds $526 \le f(11) \le 594$.
+For $n = 11$ ($u_{11} = 594$, $a_0 + a_1 = 718$), we further establish across all $\binom{11}{2} = 55$ nine-element cores---allowing arbitrary permutations, unbounded replacements, and changes of subset-sum ordering---that every $11$-element sum-distinct set sharing at least nine elements with $S_{11}$ and bounded by $718$ is either $S_{11}$ or one of exactly $15$ explicit sets attaining $718$. All main results are formally verified by the Lean~4.19.0 kernel with standard axioms only (zero \lean{sorry}, \lean{admit}, or \lean{native\_decide}). A separate dual-verified computation (not formalized in Lean) shows that even under three replacements ($165$ eight-element cores), the minimum non-seed maximum remains $718$. Neither result alters the global bounds $526 \le f(11) \le 594$.
 \end{abstract}
 
 \maketitle
@@ -52,7 +52,7 @@ For finite $n$, Conway and Guy \cite{ConwayGuy1968} defined the integer sequence
 \begin{equation}\label{eq:cg-rec}
   u_n = 2 u_{n-1} - u_{p(n)}, \qquad p(n) = n - r(n) \quad (n \ge 2),
 \end{equation}
-where $r(n) = \operatorname{round}(\sqrt{2n})$ is the integer $s \ge 2$ satisfying
+where $r(n) = 1 + \operatorname{round}(\sqrt{2(n-1)})$ (so $p(n) = n - 1 - \operatorname{round}(\sqrt{2(n-1)})$) is the unique integer $s \ge 2$ satisfying
 \begin{equation}\label{eq:tri-range}
   T(s) \le n < T(s+1), \qquad T(s) := \frac{(s-1)(s-2)}{2} + 2.
 \end{equation}
@@ -60,7 +60,7 @@ The sequence begins $0, 1, 2, 4, 7, 13, 24, 44, 84, 161, 309, 594, 1164, 2284, \
 \[
   S_n := \{u_n - u_{n-1},\, u_n - u_{n-2},\, \dots,\, u_n - u_0\} = \{a_0(n) < a_1(n) < \dots < a_{n-1}(n) = u_n\},
 \]
-where $a_0(n) = u_n - u_{n-1}$ and $a_1(n) = u_n - u_{n-2}$. Bohman \cite{Bohman1996} proved that every $S_n$ is sum-distinct and constructed generalized families improving upon $u_n$ starting at $n = 12$.
+where $a_0(n) = u_n - u_{n-1}$ and $a_1(n) = u_n - u_{n-2}$. Lunnon \cite{Lunnon1988} analyzed the signed subset-sum spectrum of $u_n$, proving greedy non-improvability and verifying distinctness up to $n = 79$; Bohman \cite{Bohman1996} subsequently proved that every $S_n$ is sum-distinct and constructed generalized families improving upon $u_n$ starting at $n = 12$.
 
 For lower bounds, Dubroff, Fox, and Xu \cite{DFX2021} proved $f(n) \ge \binom{n}{\lfloor n/2 \rfloor}$, recently sharpened by Costa and Della Fiore \cite{CostaDellaFiore2026} via hypercube bandwidth to
 \[
@@ -72,8 +72,12 @@ At $n = 11$, this yields $H_{11} = 526$, whereas $S_{11}$ yields $u_{11} = 594$:
 \]
 The exact value of $f(11)$ remains open within $526 \le f(11) \le 594$ \cite{OEIS-A201052,Dyson-Repo}. Recently, Notik \cite{Notik2026} introduced positive dual certificates for the real relaxation $f_{\mathbb{R}}(n)$, proving that every Conway--Guy set $S_n$ (and both Bohman families) is uniquely optimal inside its own polyhedral \emph{chamber}—the cone of vectors inducing the same linear ordering of all $2^n$ subset sums—and determining $f_{\mathbb{R}}(n) = f(n)$ for $n \le 8$.
 
-\subsection*{Main results}
-Chamber optimality constrains perturbations that preserve the subset-sum ordering. In this note, we study \emph{cross-chamber} local rigidity under discrete element replacements of arbitrary magnitude and arbitrary induced subset-sum ordering. Our results fall into three clearly separated tiers.
+\subsection*{Contributions and attribution}
+Chamber optimality constrains perturbations that preserve the subset-sum ordering. In this note, we study \emph{cross-chamber} local rigidity under discrete element replacements of arbitrary magnitude and arbitrary induced subset-sum ordering. Our two main contributions are:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item an all-$n$ ($n \ge 5$) \emph{two-element tail-extension dichotomy} (Theorem~\ref{thm:dichotomy}) together with a universal $\{2d, 3d\} \mapsto \{d, 2d\}$ swap lemma (Theorem~\ref{thm:swap}), derived from a self-contained Lean~4 formalization of the Lunnon-type signed subset-sum interval bounds \cite[Theorem~3.9]{Lunnon1988};
+  \item a complete machine-checked \emph{cross-chamber classification for $n = 11$} across all $\binom{11}{2} = 55$ nine-element cores of $S_{11}$ up to maximum $718$ (Theorem~\ref{thm:class718}).
+\end{enumerate}
 
 \begin{theorem}[Universal $\{2d, 3d\} \mapsto \{d, 2d\}$ swap lemma; \lean{ConwayGuy.swap\_3d\_to\_d}]\label{thm:swap}
 Let $C$ be any finite list of natural numbers and let $d \in \N$. If $(3d) :: (2d) :: C$ has distinct subset sums, then $(2d) :: d :: C$ also has distinct subset sums.
@@ -81,25 +85,29 @@ Let $C$ be any finite list of natural numbers and let $d \in \N$. If $(3d) :: (2
 
 Let $C_{n-2} := S_n \setminus \{a_0(n), a_1(n)\} = \{u_n - u_{n-3}, \dots, u_n - u_0\}$ denote the top $(n-2)$-element tail of $S_n$, and let $D(A) := \{s - t : s, t \in \Sigma(A)\}$ denote the set of differences of subset sums of $A$.
 
-\begin{theorem}[All-$n$ double forbidden bands; \lean{ConwayGuy.band1\_forbidden}, \lean{band2\_forbidden}]\label{thm:bands}
+\begin{proposition}[Double forbidden bands, after Lunnon {\cite[Theorem~3.9]{Lunnon1988}}]\label{prop:bands}
 For every $n \ge 5$,
 \[
   \bigl[1,\, a_1(n) - a_0(n) - 1\bigr] \subseteq D(C_{n-2})
   \qquad\text{and}\qquad
   \bigl[a_1(n) + 1,\, a_0(n) + a_1(n) - 1\bigr] \subseteq D(C_{n-2}).
 \]
-\end{theorem}
+\end{proposition}
 
-\begin{theorem}[All-$n$ tail rigidity and twin dichotomy; \lean{ConwayGuy.tail\_rigidity\_dichotomy}, \lean{tail\_unique\_non\_step}, \lean{tail\_twin\_exists}]\label{thm:dichotomy}
-Let $n \ge 5$ and let $x, y \in \N$ satisfy $0 < x < y < a_0(n) + a_1(n)$. If $C_{n-2} \cup \{x, y\}$ is sum-distinct, then either:
+Both inclusions in Proposition~\ref{prop:bands} (\lean{ConwayGuy.band1\_forbidden}, \lean{band2\_forbidden}) follow from Lunnon's characterization of signed subset-sum intervals of the Conway--Guy sequence \cite[Theorem~3.9]{Lunnon1988}. In Section~2 we present a short, self-contained inductive proof of the exact bias-$k$ interval coverage (Theorem~\ref{thm:coverage}, \lean{ConwayGuy.cg\_coverage}) engineered for direct Lean~4 formalization. Applying Proposition~\ref{prop:bands} to two-element extensions of $C_{n-2}$ yields our sharp all-$n$ dichotomy (\lean{ConwayGuy.tail\_rigidity\_dichotomy}, \lean{tail\_unique\_non\_step}, \lean{tail\_twin\_exists}).
+
+\begin{theorem}[All-$n$ tail extension dichotomy]\label{thm:dichotomy}
+Let $n \ge 5$ and let $x, y \in \N \setminus C_{n-2}$ satisfy $0 < x < y < a_0(n) + a_1(n)$. If the $n$-element set $C_{n-2} \cup \{x, y\}$ is sum-distinct, then either:
 \begin{enumerate}[label=\textup{(\roman*)}]
   \item $(x, y) = (a_0(n), a_1(n))$, or
   \item $p(n) = p(n-1)$ and $(x, y) = (a_1(n) - a_0(n), a_0(n))$.
 \end{enumerate}
-The equality $p(n) = p(n-1)$ holds precisely at the triangular transition points $n = T(s) = \binom{s-1}{2} + 2 \in \{5, 8, 12, 17, 23, \dots\}$ ($s \ge 4$). At every such transition, if $S_n$ is sum-distinct, then $C_{n-2} \cup \{a_1(n) - a_0(n), a_0(n)\}$ is also sum-distinct with the same maximum element $u_n$.
+The equality $p(n) = p(n-1)$ holds precisely at the triangular transition points $n = T(s) = \binom{s-1}{2} + 2 \in \{5, 8, 12, 17, 23, \dots\}$ ($s \ge 4$). At every such transition, if $S_n$ is sum-distinct, then $C_{n-2} \cup \{a_1(n) - a_0(n), a_0(n)\}$ is also an $n$-element sum-distinct set with the same maximum element $u_n$.
 \end{theorem}
 
-At $n = 11$, we have $a_0(11) = 285$, $a_1(11) = 433$, $a_0(11) + a_1(11) = 718$, and $p(11) = 6 \ne 5 = p(10)$ (\lean{ConwayGuy.cg\_n11\_params}). Theorem~\ref{thm:dichotomy} thus explains conceptually, with no search, why $C_9 = S_{11} \setminus \{285, 433\}$ admits no alternative pair below $718$. Extending from the single top core $C_9$ to \emph{all} $\binom{11}{2} = 55$ nine-element cores of $S_{11}$ yields a complete cross-chamber classification.
+The disjointness hypothesis $x, y \notin C_{n-2}$ (equivalently $|C_{n-2} \cup \{x, y\}| = n$) is essential when stating Theorem~\ref{thm:dichotomy} in set notation, since choosing $x, y \in C_{n-2}$ would collapse $C_{n-2} \cup \{x, y\}$ to the $(n-2)$-element set $C_{n-2}$. In the Lean formalization, this is automatic because \lean{sums (y :: x :: cgTail n)} operates on a list, where any repeated entry produces a duplicate subset sum. Individual same-height twins at $n = 5$ ($\{3,6,11,12,13\}$) and $n = 8$ ($\{20,40,71,77,80,82,83,84\}$) have long been recorded in computational tables \cite{OEIS-A096858,OEIS-A276661}; Theorem~\ref{thm:dichotomy} unifies them across all triangular transitions $n = \binom{s-1}{2} + 2$ and rules out all other two-element extensions of $C_{n-2}$ below $a_0(n) + a_1(n)$.
+
+At $n = 11$, we have $a_0(11) = 285$, $a_1(11) = 433$, $a_0(11) + a_1(11) = 718$, and $p(11) = 6 \ne 5 = p(10)$ (\lean{ConwayGuy.cg\_n11\_params}). Theorem~\ref{thm:dichotomy} thus explains conceptually why $C_9 = S_{11} \setminus \{285, 433\}$ admits no alternative pair below $718$. Extending from the single top core $C_9$ to \emph{all} $\binom{11}{2} = 55$ nine-element cores of $S_{11}$ yields a complete cross-chamber classification.
 
 \begin{definition}[Two-replacement neighborhood; \lean{Lower.TwoReplacements}]
 A list $l$ of natural numbers satisfies \lean{TwoReplacements l} if there exist $a, b \in S_{11}$ with $a < b$ and $x, y \in \N$ with $0 < x < y$ such that $l$ is a permutation of $y :: x :: ((S_{11}.\mathrm{erase}\,a).\mathrm{erase}\,b)$.
@@ -128,11 +136,11 @@ Finally, we report a separate finite computational diagnostic (verified by two i
 Exhausting all $\binom{11}{8} = 165$ eight-element cores of $S_{11}$ up to cap $718$ yields no non-seed sum-distinct set with maximum $\le 717$ (hence improving $594$ to $\le 593$ requires replacing at least four elements of $S_{11}$). At maximum $718$, there are exactly $18$ non-seed sum-distinct sets: the $15$ sets $F(t)$ of Theorem~\ref{thm:class718} together with three overlap-$8$ sets, all obtained by adding multiples $\{148, 296, 444\}$ of $a_1(11) - a_0(11) = 148$ alongside $718$.
 \end{observation}
 
-Theorems~\ref{thm:swap}, \ref{thm:bands}, \ref{thm:dichotomy}, and~\ref{thm:class718} are completely formalized in Lean~4.19.0 \cite{Repo}. Throughout, every theorem uses only standard Lean axioms (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}), with zero \lean{sorry}, \lean{admit}, \lean{native\_decide}, or external oracles.
+Theorems~\ref{thm:swap}, \ref{thm:dichotomy}, and~\ref{thm:class718}, together with Proposition~\ref{prop:bands} and Theorem~\ref{thm:coverage}, are completely formalized in Lean~4.19.0 \cite{Repo}. Throughout, every declaration uses only standard Lean axioms (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}), with zero \lean{sorry}, \lean{admit}, \lean{native\_decide}, or external oracles.
 
-\section{Exact Bias-\texorpdfstring{$k$}{k} Coverage for the Conway--Guy Sequence}
+\section{Formalized Bias-\texorpdfstring{$k$}{k} Coverage for the Conway--Guy Sequence}
 
-To prove Theorem~\ref{thm:bands} uniformly for all $n \ge 5$, we track signed subset sums of the prefix $\{u_0, \dots, u_m\}$ graded by their coefficient sum (bias).
+To formalize Proposition~\ref{prop:bands} uniformly for all $n \ge 5$ inside Lean~4, we give a self-contained inductive proof of the Lunnon-type signed subset-sum interval bounds \cite[Theorem~3.9]{Lunnon1988} graded by coefficient sum (bias).
 
 \begin{definition}[Bias-$k$ signed subset sums; \lean{ConwayGuy.Reachable}]
 For integers $m \ge 0$ and $k \in \Z$, let
@@ -191,7 +199,7 @@ Applying Lemma~\ref{lem:shift} with $m$ replaced by $m+1$ gives $k \le m+1$ and 
 Because $u$ is strictly increasing (\lean{ConwayGuy.cgU\_strictMono}), at $i = 0$ we have $p(m+2) \le m + 1 - k < m + 2 - k$ and therefore $1 + u_{p(m+2)} \le u_{m+2-k}$. For each $1 \le i \le k - 1$, $p(m+2+i) \le m + 1 - k + i$ yields $u_{p(m+2+i)} \le u_{m+1-k+i}$. Summing termwise completes the proof.
 \end{proof}
 
-\begin{theorem}[Exact bias-$k$ interval coverage; \lean{ConwayGuy.cg\_coverage}]\label{thm:coverage}
+\begin{theorem}[Bias-$k$ interval coverage, after Lunnon {\cite[Theorem~3.9]{Lunnon1988}}]\label{thm:coverage}
 For every $m \ge 0$ and every $0 \le k \le m + 1$,
 \[
   \bigl[L(m, k),\, R(m, k)\bigr] \cap \Z \subseteq \mathcal{S}_k(m).
@@ -224,9 +232,9 @@ By \eqref{eq:R-add}, $R(m+1, j+1) = u_{m+1} + R(m, j)$.
 \end{itemize}
 \end{proof}
 
-\section{Double Forbidden Bands, Swap Lemma, and Sharp Dichotomy}
+\section{Swap Lemma, Forbidden Bands, and the Sharp Dichotomy}
 
-We now connect $\mathcal{S}_k(m)$ to the subset-sum differences of the tail $C_{n-2}$ and prove Theorems~\ref{thm:swap}, \ref{thm:bands}, and \ref{thm:dichotomy}.
+We now connect $\mathcal{S}_k(m)$ to the subset-sum differences of the tail $C_{n-2}$ and prove Theorem~\ref{thm:swap}, Proposition~\ref{prop:bands}, and Theorem~\ref{thm:dichotomy}.
 
 \begin{proof}[Proof of Theorem~\ref{thm:swap}]
 Write $\Sigma(C)$ for the list of subset sums of $C$. Since $(3d) :: (2d) :: C$ is sum-distinct, $C$ is sum-distinct, and no two sums $u, v \in \Sigma(C)$ can satisfy $u - v = 2d$ (from $(2d)::C$), $u - v = 3d$ (from keeping $2d$ out), or $u - v = d$ (since $u + 2d = v + 3d$). Appending $d$ to $C$ therefore keeps subset sums distinct. Appending $2d$ to $d :: C$ could create a collision only if $(u + \alpha d) - (v + \beta d) = 2d$ for some $u, v \in \Sigma(C)$ and $\alpha, \beta \in \{0, 1\}$, forcing $u - v \in \{d, 2d, 3d\}$—all excluded.
@@ -243,7 +251,7 @@ For any $n \ge 3$, $k \in \Z$, and $z \in \mathcal{S}_k(n - 3)$, there exist sub
 Write $z = \sum_{j=0}^{n-3} \varepsilon_j u_j$ with $\varepsilon_j \in \{-1, 0, 1\}$ and $\sum \varepsilon_j = k$. Let $B_+ = \{j : \varepsilon_j = 1\}$ and $B_- = \{j : \varepsilon_j = -1\}$. Setting $s = \sum_{j \in B_+} (u_n - u_j)$ and $t = \sum_{j \in B_-} (u_n - u_j)$ yields $s, t \in \Sigma(C_{n-2})$ with $s - t = (|B_+| - |B_-|) u_n - \sum_{j=0}^{n-3} \varepsilon_j u_j = k u_n - z$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:bands}]
+\begin{proof}[Proof of Proposition~\ref{prop:bands}]
 Set $m = n - 3 \ge 2$.
 \begin{itemize}[leftmargin=1.5em]
   \item \emph{Band 1:} Note that $R(n-3, 0) = u_{n-1} - u_{n-2} - 1 = a_1(n) - a_0(n) - 1$ and $L(n-3, 0) = -R(n-3, 0)$. For any $1 \le d < a_1(n) - a_0(n)$, we have $-d \in [L(n-3, 0), R(n-3, 0)] \subseteq \mathcal{S}_0(n-3)$ by Theorem~\ref{thm:coverage}. Lemma~\ref{lem:bridge} with $k = 0$ yields $s, t \in \Sigma(C_{n-2})$ with $s - t = d$.
@@ -274,7 +282,7 @@ Since $p(n-1) \le p(n)$ and $u$ is strictly increasing, the difference is nonneg
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:dichotomy}]
-If $C_{n-2} \cup \{x, y\}$ is sum-distinct with $0 < x < y$, then none of $x$, $y$, $y - x$, or $x + y$ can belong to $D(C_{n-2})$. By Theorem~\ref{thm:bands}:
+Because $x, y \notin C_{n-2}$ and $0 < x < y$, the $n$-element set $C_{n-2} \cup \{x, y\}$ is represented without duplicates by the list $y :: x :: C_{n-2}$. Since its subset sums are distinct, none of $x$, $y$, $y - x$, or $x + y$ can belong to $D(C_{n-2})$. By Proposition~\ref{prop:bands}:
 \begin{itemize}[leftmargin=1.5em]
   \item $x, y - x \notin [1, a_1(n) - a_0(n) - 1]$ forces $x \ge a_1(n) - a_0(n)$ and $y - x \ge a_1(n) - a_0(n)$;
   \item $y < a_0(n) + a_1(n)$ and $y \notin [a_1(n)+1, a_0(n)+a_1(n)-1]$ force $y \le a_1(n)$;
@@ -289,14 +297,14 @@ Since $(a_1(n), a_0(n)+a_1(n))$ is forbidden for $x + y$, exactly two cases rema
   \item $x + y = a_0(n) + a_1(n)$. Together with $y \le a_1(n)$ and $y - x \ge a_1(n) - a_0(n)$, this forces $2y \ge 2a_1(n)$, hence $y = a_1(n)$ and $x = a_0(n)$.
   \item $x + y \le a_1(n)$. On the other hand, $x + y = 2x + (y - x) \ge 3(a_1(n) - a_0(n))$. By Lemma~\ref{lem:step-id}, $3(a_1(n) - a_0(n)) \ge a_1(n)$ with equality iff $p(n) = p(n-1)$. Thus $p(n) = p(n-1)$, and equality holds throughout: $x = a_1(n) - a_0(n)$ and $y = 2x = a_0(n)$.
 \end{enumerate}
-Finally, when $p(n) = p(n-1)$, Lemma~\ref{lem:step-id} gives $a_0(n) = 2d$ and $a_1(n) = 3d$ for $d := a_1(n) - a_0(n)$, so Theorem~\ref{thm:swap} directly guarantees that $C_{n-2} \cup \{d, 2d\}$ is sum-distinct whenever $S_n = C_{n-2} \cup \{2d, 3d\}$ is sum-distinct.
+Finally, when $p(n) = p(n-1)$, Lemma~\ref{lem:step-id} gives $a_0(n) = 2d$ and $a_1(n) = 3d$ for $d := a_1(n) - a_0(n)$, so Theorem~\ref{thm:swap} directly guarantees that $y :: x :: C_{n-2}$ with $(x, y) = (d, 2d)$ has distinct subset sums (hence defines an $n$-element sum-distinct set) whenever $S_n = C_{n-2} \cup \{2d, 3d\}$ is sum-distinct.
 \end{proof}
 
 Table~\ref{tab:cg-dims} lists the parameters of Theorem~\ref{thm:dichotomy} for $5 \le n \le 17$. Notice that the transition points $n = 5, 8, 12, 17$ are precisely where $u_{p(n)} - u_{p(n-1)} = 0$ and the same-height twin exists.
 
 \begin{table}[ht]
 \centering
-\caption{Conway--Guy tail rigidity parameters for $5 \le n \le 17$. Transition points ($p(n)=p(n-1)$) are marked with~$^\ast$.}
+\caption{Conway--Guy tail extension parameters for $5 \le n \le 17$. Transition points ($p(n)=p(n-1)$) are marked with~$^\ast$.}
 \label{tab:cg-dims}
 \small
 \begin{tabular}{@{}rrrrrrr@{}}
@@ -374,7 +382,7 @@ We intentionally did \emph{not} brute-force formalize these $165$ cores in Lean 
 
 \section{Formal Verification Architecture and Reproducibility}
 
-The complete Lean~4.19.0 formalization and computational verification suite are publicly archived at \url{https://github.com/s17765152890-gif/conway-guy-rigidity} (tag \lean{v1.0.0}, Apache-2.0 license). The project pins Lean~4.19.0 via \lean{lean-toolchain} and uses only core Lean~4 together with \lean{Mathlib.Data.Nat.Notation}.
+The complete Lean~4.19.0 formalization and computational verification suite are publicly archived at \url{https://github.com/s17765152890-gif/conway-guy-rigidity} (tag \lean{v1.0.1}, Apache-2.0 license). The project pins Lean~4.19.0 via \lean{lean-toolchain} and uses only core Lean~4 together with \lean{Mathlib.Data.Nat.Notation}.
 
 An automated verification harness (\lean{scripts/verify.py}, enforced by GitHub Actions CI on every push) performs four checks in sequence:
 \begin{enumerate}[label=\textup{(\arabic*)}]
@@ -395,7 +403,7 @@ File & Declaration & Role & Axioms \\
 \midrule
 \lean{ConwayGuy.lean} & \lean{ConwayGuy.swap\_3d\_to\_d} & Theorem~\ref{thm:swap} & P, Q \\
 \lean{ConwayGuy.lean} & \lean{ConwayGuy.cg\_coverage} & Theorem~\ref{thm:coverage} & P, C, Q \\
-\lean{ConwayGuy.lean} & \lean{ConwayGuy.band1\_forbidden}, \lean{band2\_forbidden} & Theorem~\ref{thm:bands} & P, C, Q \\
+\lean{ConwayGuy.lean} & \lean{ConwayGuy.band1\_forbidden}, \lean{band2\_forbidden} & Proposition~\ref{prop:bands} & P, C, Q \\
 \lean{ConwayGuy.lean} & \lean{ConwayGuy.tail\_rigidity\_dichotomy} & Theorem~\ref{thm:dichotomy} & P, C, Q \\
 \lean{ConwayGuy.lean} & \lean{ConwayGuy.tail\_unique\_non\_step} & Theorem~\ref{thm:dichotomy}(i) & P, C, Q \\
 \lean{ConwayGuy.lean} & \lean{ConwayGuy.tail\_twin\_exists} & Theorem~\ref{thm:dichotomy}(ii) & P, Q \\
@@ -411,7 +419,6 @@ File & Declaration & Role & Axioms \\
 \end{tabular}
 \end{table}
 
-\clearpage
 \begin{thebibliography}{99}
 \raggedright
 
@@ -445,6 +452,9 @@ E.~Notik, \emph{Positive dual certificates for real separated subset sums: chamb
 \bibitem{OEIS-A005318}
 OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, Sequence A005318 (Conway--Guy sequence), \url{https://oeis.org/A005318}.
 
+\bibitem{OEIS-A096858}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, Sequence A096858 (minimal sum-distinct sets), \url{https://oeis.org/A096858}.
+
 \bibitem{OEIS-A201052}
 OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, Sequence A201052, \url{https://oeis.org/A201052}.
 
@@ -452,7 +462,7 @@ OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, Sequ
 OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, Sequence A276661 (least maximum element of an $n$-element sum-distinct set), \url{https://oeis.org/A276661}.
 
 \bibitem{Repo}
-L.~Shen, \emph{Conway--Guy Rigidity: Machine-Checked Lean~4 Proofs for Distinct Subset Sums}, v1.0.0, GitHub repository, \url{https://github.com/s17765152890-gif/conway-guy-rigidity} (2026).
+L.~Shen, \emph{Conway--Guy Rigidity: Machine-Checked Lean~4 Proofs for Distinct Subset Sums}, v1.0.1, GitHub repository, \url{https://github.com/s17765152890-gif/conway-guy-rigidity} (2026).
 
 \end{thebibliography}
 

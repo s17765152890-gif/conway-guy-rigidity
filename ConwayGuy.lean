@@ -3,20 +3,22 @@ import Lab
 namespace ConwayGuy
 
 /-!
-# All-n Structural Rigidity and Twin Dichotomy for Conway–Guy Tails
+# All-n Tail Extension Dichotomy and Lunnon-Type Coverage for Conway–Guy Sets
 
 This file proves, uniformly for all `n ≥ 5` without brute-force enumeration:
 1. `swap_3d_to_d`: a universal `{2d, 3d} ↦ {d, 2d}` swap lemma preserving distinct subset
    sums for any core `C`.
-2. `cg_coverage`: exact inductive coverage of bias-`k` signed subset sums of the Conway–Guy
-   sequence `u_0, ..., u_m` for all `m` and `k ≤ m + 1`.
-3. `band1_forbidden` and `band2_forbidden`: the Double Forbidden-Band Theorem for the top
-   `(n - 2)` Conway–Guy tail `C_{n-2}`, showing `[1, a_1 - a_0 - 1]` and `[a_1 + 1, a_0 + a_1 - 1]`
-   both lie completely inside the subset-sum difference set of `C_{n-2}`.
+2. `cg_coverage`: a self-contained Lean 4 formalization of the Lunnon-type (1988, Theorem 3.9)
+   exact inductive coverage of bias-`k` signed subset sums of the Conway–Guy sequence
+   `u_0, ..., u_m` for all `m` and `k ≤ m + 1`.
+3. `band1_forbidden` and `band2_forbidden`: the resulting double forbidden bands
+   `[1, a_1 - a_0 - 1]` and `[a_1 + 1, a_0 + a_1 - 1]` inside the subset-sum difference set
+   of the top `(n - 2)` tail `C_{n-2}` (following from Lunnon 1988, Theorem 3.9).
 4. `tail_rigidity_dichotomy`, `tail_unique_non_step`, and `tail_twin_exists`: for every `n ≥ 5`,
-   any distinct-subset-sum extension `0 < x < y < a_0 + a_1` of `C_{n-2}` is either `(a_0, a_1)`,
-   or occurs at a triangular step `p(n) = p(n - 1)` (`n ∈ {5, 8, 12, 17, 23, ...}`) with
-   `(x, y) = (a_1 - a_0, a_0)`, where the twin always exists whenever `S_n` is sum-distinct.
+   any distinct-subset-sum extension `y :: x :: cgTail n` (`0 < x < y < a_0 + a_1`, hence
+   `x, y ∉ C_{n-2}`) is either `(a_0, a_1)`, or occurs at a triangular step `p(n) = p(n - 1)`
+   (`n ∈ {5, 8, 12, 17, 23, ...}`) with `(x, y) = (a_1 - a_0, a_0)`, where the twin always exists
+   whenever `S_n` is sum-distinct.
 -/
 
 /-! ## Part 1: Universal `{2d, 3d} ↦ {d, 2d}` Swap Lemma -/
@@ -93,7 +95,7 @@ def cgRAux (n : Nat) : Nat → Nat
   | 0 => 2
   | s + 1 => if triStart (s + 1) ≤ n then s + 1 else cgRAux n s
 
-/-- The Conway–Guy step lag `r(n) = round(sqrt(2n))` for `n ≥ 2`. -/
+/-- The Conway–Guy step lag `r(n) = 1 + round(sqrt(2 * (n - 1)))` for `n ≥ 2`. -/
 def cgR (n : Nat) : Nat := cgRAux n (n + 2)
 
 theorem triStart_mono {a b : Nat} (h : a ≤ b) : triStart a ≤ triStart b := by
