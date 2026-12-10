@@ -7,6 +7,8 @@
 
 **[中文文档 (README.zh-CN.md)](README.zh-CN.md)** · **[Preprint PDF (`paper/main.pdf`)](paper/main.pdf)** · **[LaTeX Source (`paper/main.tex`)](paper/main.tex)**
 
+This repository studies **distinct subset sums** (also called **sum-distinct** or **dissociated sets**), the **Conway–Guy sequence**, and a local question related to **Erdős Problem #1** and **OEIS A276661**. For the 11-element Conway–Guy set, among different sum-distinct sets obtained by replacing at most two elements, the least possible maximum is **718**, attained by exactly **15 sets**. This is a local classification, not a determination of the global optimum for 11 elements.
+
 Machine-checked **Lean 4** proofs establishing:
 
 1. **An all-$n$ ($n \ge 5$) structural rigidity and twin-dichotomy theorem** for Conway–Guy tails (proved purely by induction and arithmetic, with zero enumeration).
