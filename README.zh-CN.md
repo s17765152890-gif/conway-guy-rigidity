@@ -5,7 +5,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 [![Axioms: Standard Only](https://img.shields.io/badge/Axioms-Standard_Only-brightgreen.svg)](Audit.lean)
 
-**[English README](README.md)**
+**[English README](README.md)** · **[预印本 PDF (`paper/main.pdf`)](paper/main.pdf)** · **[LaTeX 源码 (`paper/main.tex`)](paper/main.tex)**
 
 本项目包含由 **Lean 4.19.0 内核**完整验证的形式化定理与可复现计算诊断：
 

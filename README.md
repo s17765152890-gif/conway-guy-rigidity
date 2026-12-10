@@ -5,7 +5,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 [![Axioms: Standard Only](https://img.shields.io/badge/Axioms-Standard_Only-brightgreen.svg)](Audit.lean)
 
-**[中文文档 (README.zh-CN.md)](README.zh-CN.md)**
+**[中文文档 (README.zh-CN.md)](README.zh-CN.md)** · **[Preprint PDF (`paper/main.pdf`)](paper/main.pdf)** · **[LaTeX Source (`paper/main.tex`)](paper/main.tex)**
 
 Machine-checked **Lean 4** proofs establishing:
 
