@@ -118,9 +118,6 @@ $$L(m, k) = 1 + \sum_{j=1}^{k+1} u_{m+j} - u_{m+k+2}, \qquad R(m, 0) = u_{m+2} -
 ### Build & Run Full Verification Suite
 
 ```bash
-# Optional: fetch prebuilt Mathlib oleans (recommended for fast build)
-lake exe cache get
-
 # Full verification: static hygiene + lake build + Audit.lean axiom check + Python diagnostics
 python3 scripts/verify.py
 ```

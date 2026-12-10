@@ -54,7 +54,6 @@
 ## 一键复现与公理审计
 
 ```bash
-lake exe cache get
 python3 scripts/verify.py
 ```
 
