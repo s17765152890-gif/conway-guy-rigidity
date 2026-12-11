@@ -37,9 +37,20 @@
 - `Class718.complete718` / `Class718.classification` / `Class718.fifteen` / `Class718.distinctClasses` / `Class718.notSeed`：各项 $\le 718$ 时，除 `seed` 外**恰有 15 个互不为排列的解**，全部取到 `718`：
   $$\{t, 510, 550, 570, 581, 587, 590, 592, 593, 594, 718\},\quad t \in \{285, 287, 288, 290 \dots 300, 302\}。$$
 
-### 3. 三项替换双算法有限诊断（[`probe3.py`](probe3.py)，Python 验证，未形式化）
+### 3. 高度 718 尺度刚性、八项重合完整分类与七项重合无条件强制（[`research-718-scale/`](research-718-scale/)，Lean 4，`v1.1.0` 新增）
 
-对全部 165 个 8 元核（上限 718），位集扩展与差集掩码两套独立算法完全一致：$\le 717$ 仍无非 `seed` 解；718 处共 18 个非 `seed` 解（含 3 个新增 8 元交集解，均由 $148 = a_1 - a_0$ 的倍数 `{148, 296, 444}` 与 `718` 构成）。
+- **七元核心尺度刚性与极小性（`Scale.lean`）**：在 $K = \{510,550,587,590,593,594,718\}$ 上加入 $\{d,2d,4d\}$ 或 $\{2d,3d,4d\}$（$\le 718$）必强制 $d = 148$，第四插槽仅容 `{433,581}` 或 `{433}`（`Resonance.forcedScale`/`fourthSlot`/`eachCoordinateNeeded`，公理 `[propext, Quot.sound]`）。
+- **六元保留 + 双自由插槽恢复尺度与边界反例（`SixSlots.lean`、`Boundary.lean`）**：从 $K$ 任删一项后，单自由插槽（10 元）均存在 $d \ne 148$ 反例（`SharpSlots.oneSlotInsufficient`），而双自由插槽（11 元 $\le 718$）在全部七种删法下重新强制 $d = 148$（`SixSlots.restored`）；`SharpSlots.sevenCannotForceCore` 给出缺 `510` 的七项重合高度 718 反例。
+- **八项重合无条件完整分类（`EightRetained.lean`）**：不预设核心或倍数关系，Lean 内核证明最大项恰为 718、与 $S_{11}$ 恰重合 8 项的 11 元互异子集和集恰为 3 类（`EightRetained.allPermutations`、`positive`、`relaxed`、`forced`），均含 $K$ 与 `148` 倍数块。
+- **模 148 剩余类精确刻画（`ResidueChamber.lean` + `seven_probe.py`）**：固定 $B = \{148,296,592,587,590,593,594,718\}$，对 `510,550,581` 按 148 平移 $(66+148i, 106+148j, 137+148k)$，充要条件恰为 $j \le k+1,\ i+2 \le j+k,\ i+j \ge 6$（6 个格点，恰 2 个七项重合；`seven_probe.py` 全 330 核计算确认仅有此 2 解）。
+- **七项重合无条件强制 `{148, 296, 592} ⊆ A`（`seven-proof/SevenScaleFinal.lean`）**：不预设任何核心、剩余类或倍数结构，对全部 $\binom{11}{7} = 330$ 个七元核闭合验证（287 个 Lean 证明模块全量静态洁净），`SevenProof.seven_retained_forces_scale`（公理 `[propext, Classical.choice, Quot.sound]`）无条件证明任意最大项恰为 718、与 $S_{11}$ 恰重合 7 项的 11 元正整数互异子集和集必含 `148`、`296`、`592`。
+
+### 4. 双算法有限诊断（[`probe3.py`](probe3.py)、[`research-718-scale/seven_probe.py`](research-718-scale/seven_probe.py)，Python 验证，未形式化）
+
+- `probe3.py`：对全部 165 个 8 元核（上限 718），两套独立算法一致确认 $\le 717$ 无非 `seed` 解（降下 `594` 至少需换 4 项）；718 处 3 个八项重合解已在 `EightRetained.lean` 中完成形式化分类。
+- `seven_probe.py`：对全部 330 个 7 元核（高度 718，161 核与 718 兼容）枚举得且仅得 2 组解：`{148,296,510,581,587,590,592,593,594,698,718}` 与 `{148,296,550,581,587,590,592,593,594,658,718}`。
+
+*(注：`paper/main.pdf` 对应已提交 arXiv `submit/8510456` 的 `v1.0.2` 归档稿；`v1.1.0` 新增 `research-718-scale/` 已结项形式化成果，不改动 `v1.0.2` 预印本源码。)*
 
 ---
 

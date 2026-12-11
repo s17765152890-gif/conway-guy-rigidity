@@ -9,7 +9,7 @@ authors:
     affiliation: "School of Ocean Science and Engineering, Shanghai Maritime University, Shanghai, China"
 repository-code: "https://github.com/s17765152890-gif/conway-guy-rigidity"
 license: Apache-2.0
-version: "1.0.2"
+version: "1.1.0"
 date-released: "2026-12-11"
 keywords:
   - lean4

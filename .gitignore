@@ -13,3 +13,13 @@ __pycache__/
 Thumbs.db
 *.tmp
 *.log
+
+# Compiled Lean artifacts & ephemeral run telemetry
+*.olean
+*.ilean
+*.trace
+*.stdout
+*.stderr
+*.metrics
+research-718-scale/build/
+research-718-scale/seven-proof/seven-scale-replay/

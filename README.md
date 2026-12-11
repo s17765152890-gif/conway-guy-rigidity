@@ -13,7 +13,10 @@ Machine-checked **Lean 4** proofs establishing:
 
 1. **An all-$n$ ($n \ge 5$) structural rigidity and twin-dichotomy theorem** for Conway–Guy tails (proved purely by induction and arithmetic, with zero enumeration).
 2. **The exact cross-chamber local extremum (`718`) and complete 15-class classification** under arbitrary two-element replacements of the 11-element Conway–Guy set $S_{11} = \{285, 433, 510, 550, 570, 581, 587, 590, 592, 593, 594\}$.
-3. **Reproducible dual-verified computational diagnostics** showing that even under three-element replacements (all 165 eight-element cores), no non-seed sum-distinct set exists below `718` (forcing at least four replacements to improve upon `594`).
+3. **Height-`718` scale rigidity, unconditional overlap-8 classification, residue-chamber characterization, and unconditional overlap-7 scale forcing (`{148, 296, 592} ⊆ A`)** formalized in Lean 4 (`research-718-scale/`, added in `v1.1.0`).
+4. **Reproducible dual-verified computational diagnostics** showing that under three-element replacements (165 cores), no non-seed sum-distinct set exists below `718`, and at exact overlap 7 and height `718` (330 cores) exactly two sets exist.
+
+*(Note: `paper/main.pdf` corresponds to the archived `v1.0.2` preprint submitted to arXiv `submit/8510456`; `v1.1.0` adds the completed `research-718-scale/` formalizations without altering the `v1.0.2` manuscript.)*
 
 All Lean theorems are verified directly by the Lean 4.19.0 kernel with **no `sorry`, no `admit`, no `native_decide`, no custom axioms, and no external oracles**.
 
@@ -49,15 +52,27 @@ Allowing **arbitrary permutations, unbounded replacement magnitudes, and changes
   $$\{t,\ 510,\ 550,\ 570,\ 581,\ 587,\ 590,\ 592,\ 593,\ 594,\ 718\},\qquad t \in \{285, 287, 288, 290, \dots, 300, 302\}.$$
   In particular, the $t = 285$ witness changes the subset-sum ordering relative to $S_{11}$ ($a_2 + a_{11} = 510 + 718 = 1228 > 1120 = 550 + 570 = a_3 + a_4$, vs. $433 + 594 = 1027 < 1060 = 510 + 550$ in $S_{11}$).
 
-### Result C — Dual-Verified Finite Diagnostics (`probe3.py`, Python, *not formalized in Lean*)
+### Result C — Height-`718` Scale Rigidity, Overlap-8 Classification & Overlap-7 Scale Forcing (`research-718-scale/`, Lean 4, `v1.1.0`)
 
-Exhausting all $\binom{11}{8} = 165$ eight-element cores of $S_{11}$ up to cap `718` with two independent algorithms (bitset extension vs. signed-difference mask):
+Extending the `v1.0.2` diagnostics into formal Lean 4 theorems at height `718` (all verified with standard axioms only, zero `sorry`/`admit`/`native_decide`):
 
-- **No non-seed sum-distinct set exists with $\max \le 717$ even under 3 replacements** (hence reducing `594` to $\le 593$ requires replacing **at least 4 elements** of $S_{11}$).
-- At height `718`, exactly **18** non-seed sum-distinct sets appear: the 15 two-replacement classes plus **3** overlap-8 sets, all built from multiples $\{148, 296, 444\}$ of $148 = a_1(11) - a_0(11)$ together with `718`:
+- **Unconditional Overlap-8 Classification (`EightRetained.lean`)**: For any 11-element sum-distinct set of positive integers with maximum `718` sharing **exact overlap 8** with $S_{11}$ (no presupposed core or multiple structure), `EightRetained.allPermutations` and `EightRetained.positive` prove that the **only** three solutions (up to permutation) are the three sets:
   - drop `{285, 570, 581}` → add `{148, 296, 718}`
   - drop `{285, 433, 570}` → add `{148, 296, 718}`
   - drop `{285, 570, 581}` → add `{296, 444, 718}`
+  All three contain the 7-element core $K = \{510, 550, 587, 590, 593, 594, 718\}$ and a $148$-multiple block (`{148, 296, 592}` or `{296, 444, 592}`).
+- **Core Scale Rigidity & Sharp Slot Boundaries (`Scale.lean`, `SixSlots.lean`, `Boundary.lean`)**:
+  - Over $K$ (`Resonance.forcedScale`, `fourthSlot`, `eachCoordinateNeeded`), adding `{d, 2d, 4d}` or `{2d, 3d, 4d}` ($\le 718$) forces $d = 148$, restricts the fourth slot to `{433, 581}` or `{433}` respectively (the collision $581+550+587+718 = 510+594+9\cdot 148$ rules out `581` for `{2d,3d,4d}`), and deleting any coordinate of $K$ admits $d \ne 148$ counterexamples at size 10 (`SharpSlots.oneSlotInsufficient`).
+  - Restoring size 11 with **two** free positive slots $\le 718$ restores forced scale $d = 148$ for every 6-element subset of $K$ (`SixSlots.restored`).
+  - Overlap 7 cannot force all of $K$: `SharpSlots.sevenCannotForceCore` verifies the overlap-7 height-718 witness `{148, 296, 550, 581, 587, 590, 592, 593, 594, 658, 718}` missing `510`.
+- **Mod-148 Residue Chamber (`ResidueChamber.lean`)**: Fixing $B = \{148, 296, 592, 587, 590, 593, 594, 718\}$ and translating `510, 550, 581` by multiples of `148` as $(66+148i, 106+148j, 137+148k)$ inside $[1, 718]$, `ResidueChamber.chamber` / `sixCells` / `sevenInChamber` prove sum-distinctness holds iff $j \le k + 1$, $i + 2 \le j + k$, and $i + j \ge 6$ (6 lattice cells, exactly 2 with overlap 7: `(510, 698, 581)` and `(658, 550, 581)`).
+- **Unconditional Overlap-7 Scale Forcing (`seven-proof/SevenScaleFinal.lean`)**: Without assuming any core, residue class, or multiple block, `SevenProof.seven_retained_forces_scale` proves across all $\binom{11}{7} = 330$ seven-element cores (169 base-rejected with `718`, 161 closed via shared-mask & row-split Lean kernel certificates across 287 audited modules) that **every** 11-element sum-distinct set $A$ of positive integers with $\max(A) = 718$ and $|A \cap S_{11}| = 7$ satisfies:
+  $$\{148,\ 296,\ 592\} \subseteq A.$$
+
+### Result D — Dual-Verified Finite Diagnostics (`probe3.py`, `research-718-scale/seven_probe.py`, Python, *not formalized in Lean*)
+
+- **Three-replacement lower bound (`probe3.py`)**: Exhausting all $\binom{11}{8} = 165$ eight-element cores of $S_{11}$ up to cap `718` with two independent algorithms shows **no non-seed sum-distinct set exists with $\max \le 717$** (forcing at least 4 replacements to improve upon `594`; the 3 height-`718` overlap-8 solutions are now formally classified in `EightRetained.lean`).
+- **Full overlap-7 height-`718` enumeration (`research-718-scale/seven_probe.py`)**: Exhausting all $\binom{11}{7} = 330$ seven-element cores at exact height `718` (161 compatible with `718`) yields exactly **2** solutions: `{148, 296, 510, 581, 587, 590, 592, 593, 594, 698, 718}` and `{148, 296, 550, 581, 587, 590, 592, 593, 594, 658, 718}` (both matching `ResidueChamber.sevenInChamber`).
 
 ---
 
@@ -83,6 +98,12 @@ Every declaration below is checked by [`Audit.lean`](Audit.lean) and enforced by
 | [`Class718.lean`](Class718.lean) | `Class718.notSeed` | `¬ (family t).Perm seed` | `propext`, `Quot.sound` |
 | [`Overlap.lean`](Overlap.lean) | `Overlap.witness718` | Direct binary-splitting certificate for `t = 285` witness at `718` | `propext` |
 | [`Lab.lean`](Lab.lean) | `knownGood`, `knownCollision` | Baseline positive (`[3,5,6,7]`) and negative (`[1,2,3]`) controls | **None** |
+| [`research-718-scale/Scale.lean`](research-718-scale/Scale.lean) | `Resonance.forcedScale`, `fourthSlot`, `eachCoordinateNeeded` | 7-element core $K$ forces $d = 148$, exact fourth slot, coordinate minimality | `propext`, `Quot.sound` |
+| [`research-718-scale/SixSlots.lean`](research-718-scale/SixSlots.lean) | `SixSlots.restored` | Any 6 elements of $K$ + multiple block + 2 free slots ($\le 718$) forces $d = 148$ | Standard |
+| [`research-718-scale/Boundary.lean`](research-718-scale/Boundary.lean) | `SharpSlots.oneSlotInsufficient`, `sevenCannotForceCore` | 7 ten-element $d \ne 148$ counterexamples & overlap-7 counterexample missing `510` | `propext`, `Quot.sound` |
+| [`research-718-scale/EightRetained.lean`](research-718-scale/EightRetained.lean) | `EightRetained.allPermutations`, `positive`, `relaxed`, `forced` | Complete unconditional classification of exact overlap-8 height-`718` sets (3 classes) | Standard |
+| [`research-718-scale/ResidueChamber.lean`](research-718-scale/ResidueChamber.lean) | `ResidueChamber.chamber`, `sixCells`, `sevenInChamber` | Exact 3-inequality characterization of mod-148 translations (6 cells, 2 overlap-7) | `propext`, `Quot.sound` |
+| [`research-718-scale/seven-proof/SevenScaleFinal.lean`](research-718-scale/seven-proof/SevenScaleFinal.lean) | `SevenProof.seven_retained_forces_scale` | Unconditional: $\max(A) = 718 \land |A \cap S_{11}| = 7 \implies \{148, 296, 592\} \subseteq A$ (287 modules) | Standard |
 
 ---
 
@@ -106,7 +127,7 @@ $$L(m, k) = 1 + \sum_{j=1}^{k+1} u_{m+j} - u_{m+k+2}, \qquad R(m, 0) = u_{m+2} -
 
 - **Global bounds unchanged**: Nothing in this repository alters the global bounds $526 \le f(11) \le 594$.
 - **Asymptotic conjecture**: Erdős Problem #1's asymptotic conjecture ($f(n) \gg 2^n$) has already been disproved and formally verified elsewhere ([Formal Conjectures `1.lean`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1.lean), [`tadamcz/erdos1`](https://github.com/tadamcz/erdos1)). This repository studies finite-dimensional structure and local rigidity around Conway–Guy sets.
-- **Strict separation of proof tiers**: Only Results A and B (`*.lean`) are machine-checked in Lean 4. Result C (`probe3.py`) is an independent dual-algorithm finite computation and is explicitly separated from Lean theorems.
+- **Strict separation of proof tiers**: Only Results A, B, and C (`*.lean` and `research-718-scale/**/*.lean`) are machine-checked in Lean 4. Result D (`probe3.py` for $\max \le 717$ under 3 replacements; `seven_probe.py` for exact 2-solution completeness at overlap 7) consists of independent finite computations and is explicitly separated from Lean theorems.
 - **Prior-art & novelty scope**: The bias-$k$ interval coverage and resulting double forbidden bands follow from Lunnon (1988, Theorem 3.9), and individual same-height twins at $n = 5, 8$ appear in OEIS A096858 / A276661. As documented in [`NOVELTY.md`](NOVELTY.md), our contributions are the self-contained Lean 4 formalization, the all-$n$ two-element tail-extension dichotomy with the universal `{2d, 3d} ↦ {d, 2d}` swap lemma, and the machine-checked $n = 11$ cross-chamber 15-class classification. No public overlap with these contributions was found as of 2026-12-11; this does not rule out unpublished work.
 - **AI assistance disclosure**: AI coding and reasoning assistants (OpenAI Codex and Google Antigravity) assisted with exploratory Python scripts, proof structuring, Lean 4 formalization, and documentation/LaTeX editing. All main mathematical claims are independently machine-checked by the Lean 4.19.0 kernel with standard axioms only (`Audit.lean`), finite diagnostics are dual-verified by two independent algorithms (`probe3.py`), and the author reviewed all statements, attributions, and code and takes full responsibility for the work.
 
@@ -121,8 +142,11 @@ $$L(m, k) = 1 + \sum_{j=1}^{k+1} u_{m+j} - u_{m+k+2}, \qquad R(m, 0) = u_{m+2} -
 ### Build & Run Full Verification Suite
 
 ```bash
-# Full verification: static hygiene + lake build + Audit.lean axiom check + Python diagnostics
+# Full verification: static hygiene (all 315 .lean files) + lake build + Audit.lean + research-718-scale + Python diagnostics
 python3 scripts/verify.py
+
+# Replay the 287-module unconditional overlap-7 proof (SevenScaleFinal.lean)
+cd research-718-scale/seven-proof && python3 -B verify_seven_scale.py --rebuild
 ```
 
 On Windows, you can also use the batch entry point:
@@ -147,6 +171,14 @@ run.cmd audit      :: run Audit.lean axiom check
 ├── Overlap.lean           # Direct binary-splitting certificate for the t = 285 witness (Lean 4)
 ├── Lab.lean               # Core `sums` definition and axiom-free positive/negative controls (Lean 4)
 ├── Audit.lean             # Central `#print axioms` audit across all modules
+├── research-718-scale/    # v1.1.0 formalized height-718 scale rigidity, overlap-8 & overlap-7 proofs (Lean 4)
+│   ├── Scale.lean         # 7-element core K forced scale d=148 & coordinate minimality
+│   ├── SixSlots.lean      # 6 elements of K + 2 free slots restore forced scale d=148
+│   ├── Boundary.lean      # 7 ten-element counterexamples & overlap-7 counterexample missing 510
+│   ├── EightRetained.lean # Unconditional height-718 exact overlap-8 classification (3 classes)
+│   ├── ResidueChamber.lean# Exact 3-inequality mod-148 translation chamber (6 cells, 2 overlap-7)
+│   ├── seven_probe.py     # Independent full 330-core overlap-7 height-718 check (2 solutions)
+│   └── seven-proof/       # 287-module unconditional proof: overlap-7 height-718 => {148,296,592} ⊆ A
 ├── scripts/verify.py      # End-to-end static hygiene, build, axiom, and Python verification
 ├── probe3.py              # Dual-verified 3-replacement (165 cores) & n=5..15 double-band diagnostics
 ├── overlap.py             # Dual-verified 2-replacement (55 cores) finite reference script

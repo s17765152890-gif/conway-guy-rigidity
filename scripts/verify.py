@@ -31,13 +31,16 @@ def strip_lean_comments(src: str) -> str:
 
 
 def check_static_hygiene() -> None:
-    lean_files = sorted(p for p in ROOT.glob("*.lean"))
+    lean_files = sorted(ROOT.glob("*.lean"))
+    research_dir = ROOT / "research-718-scale"
+    if research_dir.is_dir():
+        lean_files += sorted(research_dir.rglob("*.lean"))
     assert lean_files, "No .lean files found"
     for path in lean_files:
         cleaned = strip_lean_comments(path.read_text(encoding="utf-8"))
         for pat, label in FORBIDDEN_PATTERNS:
             if pat.search(cleaned):
-                raise RuntimeError(f"Forbidden construct ({label}) found in {path.name}")
+                raise RuntimeError(f"Forbidden construct ({label}) found in {path.relative_to(ROOT)}")
     print(f"[OK] Static hygiene passed ({len(lean_files)} Lean files, 0 forbidden constructs)")
 
 
@@ -65,9 +68,9 @@ def run(cmd: list[str], env: dict) -> str:
     return proc.stdout
 
 
-def check_axioms(audit_out: str) -> None:
+def check_axioms(audit_out: str, min_lines: int = 18, label: str = "Axiom audit") -> None:
     lines = [l.strip() for l in audit_out.splitlines() if "depends on axioms:" in l or "does not depend on any axioms" in l]
-    assert len(lines) >= 18, f"Expected >= 18 axiom lines, got {len(lines)}:\n{audit_out}"
+    assert len(lines) >= min_lines, f"Expected >= {min_lines} axiom lines, got {len(lines)}:\n{audit_out}"
     for line in lines:
         if "does not depend on any axioms" in line:
             continue
@@ -78,7 +81,31 @@ def check_axioms(audit_out: str) -> None:
         disallowed = axioms - ALLOWED_AXIOMS
         if disallowed:
             raise RuntimeError(f"Disallowed axioms {disallowed} in: {line}")
-    print(f"[OK] Axiom audit passed ({len(lines)} declarations; standard axioms only)")
+    print(f"[OK] {label} passed ({len(lines)} declarations; standard axioms only)")
+
+
+def check_research_718_scale(env: dict) -> None:
+    rdir = ROOT / "research-718-scale"
+    if not rdir.is_dir():
+        return
+    cache = rdir / "build"
+    cache.mkdir(exist_ok=True)
+    probe = run(
+        ["lake", "env", sys.executable, "-c", "import os, shutil; print(shutil.which('lean')); print(os.environ['LEAN_PATH'])"],
+        env,
+    ).splitlines()
+    lean_bin, lean_path = probe[0].strip(), probe[1].strip()
+    renv = env.copy()
+    renv["LEAN_PATH"] = f"{cache}{os.pathsep}{lean_path}"
+    lean_out_parts = []
+    print("[..] Verifying research-718-scale Lean modules ...")
+    lean_out_parts.append(run([lean_bin, "-o", str(cache / "Scale.olean"), str(rdir / "Scale.lean")], renv))
+    for name in ("SixSlots.lean", "Boundary.lean", "EightRetained.lean", "ResidueChamber.lean"):
+        lean_out_parts.append(run([lean_bin, str(rdir / name)], renv))
+    check_axioms("\n".join(lean_out_parts), min_lines=13, label="research-718-scale axiom audit")
+    print("[..] Running research-718-scale/seven_probe.py ...")
+    run([sys.executable, str(rdir / "seven_probe.py")], env)
+    print("[OK] seven_probe.py passed")
 
 
 def main() -> None:
@@ -94,6 +121,7 @@ def main() -> None:
         print(f"[..] Running {script} ...")
         run([sys.executable, script], env)
         print(f"[OK] {script} passed")
+    check_research_718_scale(env)
     print("\nALL CHECKS PASSED.")
 
 

@@ -43,3 +43,11 @@ Lower.lean 从有符号子集差位掩码的定义归纳导出真实碰撞见证
 2026-12-11，根据同行复核完成两项补充修正（Lean 形式化证明与 15 族分类定理不受影响）：
 1. **Remark 4.2 补齐后半段排除理由**：原注记将 $x \ge 303$ 全部归因于 $x + 718$ 落入禁区，但 $D(C_9)$ 围绕 $2u_{11}$ 的连续禁区为 $[1021, 1287]$（例如 $583 + 718 = 1301 \notin D(C_9)$）。现改写为三段联合排除：$718 - x \notin [434, 717]$ 迫使 $x \ge 285$；$303 \le x \le 569$ 由 $x + 718 \in [1021, 1287] \subseteq D(C_9)$ 排除；$570 \le x \le 717$ 由 $x \in [434, 717] \subseteq D(C_9)$（Band 2）直接排除；再剔除 $286, 289, 301$ 得 15 族，并注明 Lean 内核直接检验全部四项差集测试。
 2. **补充透明 AI 使用说明**：在论文第 6 节末尾及双语 README 中新增 AI 辅助披露（说明 OpenAI Codex 与 Google Antigravity 在探索脚本、Lean 4 形式化与 LaTeX 撰写中的辅助角色，以及由 Lean 4.19.0 内核与双算法独立复核、作者审阅并承担全部责任）。
+
+## 第八批 · v1.1.0 高度 718 尺度刚性、八项重合无条件分类与七项重合无条件强制 `{148, 296, 592}`
+2026-12-11 至 2026-12-12，shenlePC，在独立子目录 `research-718-scale/` 内结项五组全新 Lean 4.19.0 形式化成果（全部零 `sorry`/`admit`/`native_decide`/自定义公理，保持已提交 arXiv `submit/8510456` 的 `paper/` v1.0.2 归档不变）：
+1. **七元核心尺度刚性与极小性（`research-718-scale/Scale.lean`）**：固定 $K = \{510,550,587,590,593,594,718\}$，加入 $\{d,2d,4d\}$ 或 $\{2d,3d,4d\}$（$\le 718$）必强制 $d=148$，第四插槽分别限定为 $\{433,581\}$ 与 $\{433\}$，且逐项删除 $K$ 中任一元均有反例（`Resonance.forcedScale`、`fourthSlot`、`eachCoordinateNeeded`，公理 `[propext, Quot.sound]`）。
+2. **六元核心 + 双自由插槽恢复尺度与尖锐边界反例（`SixSlots.lean`、`Boundary.lean`）**：从 $K$ 任删一项后，单自由插槽（10 元）七种删法均存在 $d \ne 148$ 反例（`SharpSlots.oneSlotInsufficient`），而补满 11 元（双自由插槽 $\le 718$）全部重新强制 $d=148$（`SixSlots.restored`，`[propext, Classical.choice, Quot.sound]`）；另证七项重合高度 718 缺 `510` 反例（`SharpSlots.sevenCannotForceCore`）。
+3. **八项重合高度 718 无条件完整分类（`EightRetained.lean`）**：不预设保留哪八项或倍数结构，Lean 内核完整证明恰为三组解（`EightRetained.allPermutations`、`positive`、`relaxed`、`forced`），且全部包含 $K$ 与 `148` 倍数块。
+4. **模 148 剩余类精确刻画（`ResidueChamber.lean` + `seven_probe.py`）**：固定 $B=\{148,296,592,587,590,593,594,718\}$，三项在模 148 剩余类平移的充要判据恰为 $j \le k+1,\ i+2 \le j+k,\ i+j \ge 6$（6 格点，恰 2 个七项重合解；`ResidueChamber.chamber`/`sixCells`/`sevenInChamber`，`[propext, Quot.sound]`）；`seven_probe.py` 全 330 核双算法独立复核确仅此 2 解。
+5. **七项重合无条件强制 `{148, 296, 592} ⊆ A`（`seven-proof/SevenScaleFinal.lean`）**：通过共享差集掩码等价引理（`MaskPilot.packed_correct`）与行分块覆盖（`Rows.lean`）逐核闭合全部 330 个七元核（169 个 718 基底冲突 + 161 个完整三插槽证书），无条件消去全部残余前提，最终定理 `SevenProof.seven_retained_forces_scale` 经 287 个本地 Lean 模块全量审计通过（`[propext, Classical.choice, Quot.sound]`）。
