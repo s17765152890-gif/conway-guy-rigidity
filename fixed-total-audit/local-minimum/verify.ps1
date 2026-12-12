@@ -34,5 +34,6 @@ try {
         Build-Proof "$PSScriptRoot/BoundTable.lean"
     }
     Build-Proof "$PSScriptRoot/Minimum.lean"
-    if (Test-Path "$PSScriptRoot/Entry.lean") { Build-Proof "$PSScriptRoot/Entry.lean" }
+    Build-Proof "$PSScriptRoot/Entry.lean"
+    Build-Proof "$PSScriptRoot/Persistence.lean"
 } finally { Pop-Location }

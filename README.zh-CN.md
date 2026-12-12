@@ -7,7 +7,7 @@
 
 **[English README](README.md)** · **[预印本 PDF (`paper/main.pdf`)](paper/main.pdf)** · **[LaTeX 源码 (`paper/main.tex`)](paper/main.tex)**
 
-**开放问题 §5(1)。** Henry Chan Jung 的构造在 13 维给出 2567 < 2810。Lean 已证明至多两项替换下的局部最小值为 2567，并验证整个偏移族的进入维数。[证明与复核](fixed-total-audit/README.md) · [Jung 原文](https://doi.org/10.5281/zenodo.25101201)
+**开放问题 §5(1)。** Henry Chan Jung 的构造在 13 维给出 2567 < 2810。Lean 已证明至多两项替换下的局部最小值为 2567，并验证整个偏移族的进入维数与持续碰撞定律。[证明与复核](fixed-total-audit/README.md) · [Jung 原文](https://doi.org/10.5281/zenodo.25101201)
 
 **全维子集和互异。** 本仓库已形式化 Bohman 1996 年的定理 1。对每个自然数 $n$，Conway–Guy 第 $n$ 行的 $2^n$ 个子集和两两不同。`BohmanAudit.full_row` 给出了孪生构造定理所需的整行互异条件。运行 `lake build Bohman` 可单独复核。[证明源码](bohman-audit/Theorem1.lean) · [中文审计记录](bohman-audit/AUDIT.md)
 

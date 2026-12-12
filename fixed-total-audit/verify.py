@@ -1,7 +1,6 @@
 """Compile Jung's certificates in dependency order using the pinned Lake environment."""
 from pathlib import Path
 import os
-import subprocess
 import sys
 import tempfile
 
@@ -19,6 +18,7 @@ modules = [
     local / "BoundTable.lean",
     local / "Minimum.lean",
     local / "Entry.lean",
+    local / "Persistence.lean",
 ]
 
 def main():
@@ -37,8 +37,9 @@ def main():
             outputs.append(run([lean, "-j1", "-o", str(obj), str(src)], env))
         audit = "\n".join(outputs)
         print(audit)
-        check_axioms(audit, min_lines=12, label="Jung certificates")
-        for name in ("FixedTotal.Jung13.regression", "JungMinimum.minimum2567", "JungEntry.entry_iff"):
+        check_axioms(audit, min_lines=20, label="Jung certificates")
+        for name in ("FixedTotal.Jung13.regression", "JungMinimum.minimum2567", "JungEntry.entry_iff",
+                     "JungPersistence.persistent_collision"):
             if f"'{name}'" not in audit:
                 raise RuntimeError(f"Missing audit for {name}")
 

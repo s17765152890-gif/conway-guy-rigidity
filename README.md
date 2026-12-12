@@ -7,7 +7,7 @@
 
 **[中文文档 (README.zh-CN.md)](README.zh-CN.md)** · **[Preprint PDF (`paper/main.pdf`)](paper/main.pdf)** · **[LaTeX Source (`paper/main.tex`)](paper/main.tex)**
 
-**Two replacements, §5(1).** Henry Chan Jung’s construction gives 2567 < 2810 at dimension 13. The Lean proofs establish the sharp local minimum over all 78 cores and the entry dimension for every offset in his family. [Proofs and reproduction](fixed-total-audit/README.md) · [Jung’s paper](https://doi.org/10.5281/zenodo.25101201)
+**Two replacements, §5(1).** Henry Chan Jung’s construction gives 2567 < 2810 at dimension 13. The Lean proofs establish the sharp local minimum over all 78 cores and the entry dimension and persistent-collision bound for every offset in his family. [Proofs and reproduction](fixed-total-audit/README.md) · [Jung’s paper](https://doi.org/10.5281/zenodo.25101201)
 
 **Distinct subset sums for every dimension.** The Lean proof of Bohman’s 1996 Theorem 1 establishes that all $2^n$ subset sums of each Conway–Guy row are distinct. The declaration `BohmanAudit.full_row` supplies the row hypothesis of the twin theorem. [Proof guide and commands](bohman-audit/README.md) · [Lean source](bohman-audit/Theorem1.lean)
 
