@@ -7,6 +7,10 @@
 
 **[English README](README.md)** · **[预印本 PDF (`paper/main.pdf`)](paper/main.pdf)** · **[LaTeX 源码 (`paper/main.tex`)](paper/main.tex)**
 
+**全维子集和互异。** 本仓库已形式化 Bohman 1996 年的定理 1。对每个自然数 $n$，Conway–Guy 第 $n$ 行的 $2^n$ 个子集和两两不同。`BohmanAudit.full_row` 给出了孪生构造定理所需的整行互异条件。运行 `lake build Bohman` 可单独复核。[证明源码](bohman-audit/Theorem1.lean) · [中文审计记录](bohman-audit/AUDIT.md)
+
+**最大项为 718 的 11 元集合。** 在子集和互异的正整数集合中，与种子恰好重合 8 项时有三组解。恰好重合 7 项时，Lean 已证明必含 148、296、592。此时恰有两组解的计数来自独立计算。[分类与证书](research-718-scale/README.md)
+
 本项目包含由 **Lean 4.19.0 内核**完整验证的形式化定理与可复现计算诊断：
 
 1. **一般维数 $n \ge 5$ 的 Conway–Guy 尾部双禁忌带挤压与孪生二分定理**（[`ConwayGuy.lean`](ConwayGuy.lean)，纯归纳与代数证明，**零穷举**）。

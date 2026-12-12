@@ -1,6 +1,6 @@
 name = "ConwayGuyRigidity"
 version = "1.1.0"
-defaultTargets = ["Lab", "Overlap", "Lower", "Class718", "ConwayGuy"]
+defaultTargets = ["Lab", "Overlap", "Lower", "Class718", "ConwayGuy", "Bohman"]
 
 [[lean_lib]]
 name = "Lab"
@@ -16,6 +16,11 @@ name = "Class718"
 
 [[lean_lib]]
 name = "ConwayGuy"
+
+[[lean_lib]]
+name = "Bohman"
+srcDir = "bohman-audit"
+roots = ["SuffixBridge", "TailBridge", "Window", "Claim2", "Claim1", "Claim3", "Theorem1"]
 
 [[require]]
 name = "mathlib"

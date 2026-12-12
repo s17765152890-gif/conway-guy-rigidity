@@ -3,6 +3,7 @@ import Overlap
 import Lower
 import Class718
 import ConwayGuy
+import Theorem1
 
 /-!
 # Central Axiom Audit
@@ -41,3 +42,11 @@ Run via `lake env lean Audit.lean` or `python scripts/verify.py`.
 #print axioms ConwayGuy.tail_twin_exists
 #print axioms ConwayGuy.cg_n11_params
 #print axioms ConwayGuy.cg_n12_step
+
+-- Bohman (1996), Theorem 1 and the row order used by tail_twin_exists
+#print axioms BohmanElim.claim1
+#print axioms BohmanElim.claim2_list
+#print axioms BohmanElim.claim3
+#print axioms BohmanElim.smooth_kernel
+#print axioms BohmanAudit.theorem1
+#print axioms BohmanAudit.full_row

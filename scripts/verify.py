@@ -9,6 +9,7 @@ Checks:
 from pathlib import Path
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -32,6 +33,7 @@ def strip_lean_comments(src: str) -> str:
 
 def check_static_hygiene() -> None:
     lean_files = sorted(ROOT.glob("*.lean"))
+    lean_files += sorted((ROOT / "bohman-audit").glob("*.lean"))
     research_dir = ROOT / "research-718-scale"
     if research_dir.is_dir():
         lean_files += sorted(research_dir.rglob("*.lean"))
@@ -54,11 +56,13 @@ def build_env() -> dict:
 
 
 def run(cmd: list[str], env: dict) -> str:
+    if cmd[0] == "lake":
+        cmd = [shutil.which("lake", path=env["PATH"]) or "lake", *cmd[1:]]
     proc = subprocess.run(
         cmd,
         cwd=ROOT,
         env=env,
-        text=True,
+        encoding="utf-8",
         capture_output=True,
     )
     if proc.returncode != 0:
@@ -117,6 +121,9 @@ def main() -> None:
     print("[..] Running Audit.lean ...")
     audit_out = run(["lake", "env", "lean", "Audit.lean"], env)
     check_axioms(audit_out)
+    for theorem in ("BohmanAudit.theorem1", "BohmanAudit.full_row"):
+        if f"'{theorem}'" not in audit_out:
+            raise RuntimeError(f"Missing axiom audit for {theorem}")
     for script in ("search.py", "overlap.py", "probe3.py"):
         print(f"[..] Running {script} ...")
         run([sys.executable, script], env)

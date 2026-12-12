@@ -7,6 +7,8 @@
 
 **[中文文档 (README.zh-CN.md)](README.zh-CN.md)** · **[Preprint PDF (`paper/main.pdf`)](paper/main.pdf)** · **[LaTeX Source (`paper/main.tex`)](paper/main.tex)**
 
+**Distinct subset sums for every dimension.** The Lean proof of Bohman’s 1996 Theorem 1 establishes that all $2^n$ subset sums of each Conway–Guy row are distinct. The declaration `BohmanAudit.full_row` supplies the row hypothesis of the twin theorem. [Proof guide and commands](bohman-audit/README.md) · [Lean source](bohman-audit/Theorem1.lean)
+
 This repository studies **distinct subset sums** (also called **sum-distinct** or **dissociated sets**), the **Conway–Guy sequence**, and a local question related to **Erdős Problem #1** and **OEIS A276661**. For the 11-element Conway–Guy set, among different sum-distinct sets obtained by replacing at most two elements, the least possible maximum is **718**, attained by exactly **15 sets**. This is a local classification, not a determination of the global optimum for 11 elements.
 
 Machine-checked **Lean 4** proofs establishing:
@@ -127,7 +129,7 @@ $$L(m, k) = 1 + \sum_{j=1}^{k+1} u_{m+j} - u_{m+k+2}, \qquad R(m, 0) = u_{m+2} -
 
 - **Global bounds unchanged**: Nothing in this repository alters the global bounds $526 \le f(11) \le 594$.
 - **Asymptotic conjecture**: Erdős Problem #1's asymptotic conjecture ($f(n) \gg 2^n$) has already been disproved and formally verified elsewhere ([Formal Conjectures `1.lean`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1.lean), [`tadamcz/erdos1`](https://github.com/tadamcz/erdos1)). This repository studies finite-dimensional structure and local rigidity around Conway–Guy sets.
-- **Strict separation of proof tiers**: Only Results A, B, and C (`*.lean` and `research-718-scale/**/*.lean`) are machine-checked in Lean 4. Result D (`probe3.py` for $\max \le 717$ under 3 replacements; `seven_probe.py` for exact 2-solution completeness at overlap 7) consists of independent finite computations and is explicitly separated from Lean theorems.
+- **Strict separation of proof tiers**: Bohman’s Theorem 1 and Results A, B, and C (`bohman-audit/*.lean`, `*.lean` and `research-718-scale/**/*.lean`) are machine-checked in Lean 4. Result D (`probe3.py` for $\max \le 717$ under 3 replacements; `seven_probe.py` for exact 2-solution completeness at overlap 7) consists of independent finite computations and is explicitly separated from Lean theorems.
 - **Prior-art & novelty scope**: The bias-$k$ interval coverage and resulting double forbidden bands follow from Lunnon (1988, Theorem 3.9), and individual same-height twins at $n = 5, 8$ appear in OEIS A096858 / A276661. As documented in [`NOVELTY.md`](NOVELTY.md), our contributions are the self-contained Lean 4 formalization, the all-$n$ two-element tail-extension dichotomy with the universal `{2d, 3d} ↦ {d, 2d}` swap lemma, and the machine-checked $n = 11$ cross-chamber 15-class classification. No public overlap with these contributions was found as of 2026-12-11; this does not rule out unpublished work.
 - **AI assistance disclosure**: AI coding and reasoning assistants (OpenAI Codex and Google Antigravity) assisted with exploratory Python scripts, proof structuring, Lean 4 formalization, and documentation/LaTeX editing. All main mathematical claims are independently machine-checked by the Lean 4.19.0 kernel with standard axioms only (`Audit.lean`), finite diagnostics are dual-verified by two independent algorithms (`probe3.py`), and the author reviewed all statements, attributions, and code and takes full responsibility for the work.
 
@@ -165,6 +167,7 @@ run.cmd audit      :: run Audit.lean axiom check
 
 ```text
 .
+├── bohman-audit/          # Bohman (1996), Theorem 1 for all dimensions
 ├── ConwayGuy.lean         # All-n (n >= 5) double forbidden-band rigidity & twin dichotomy (Lean 4)
 ├── Lower.lean             # n = 11 cross-chamber two-replacement lower bound <= 717 (Lean 4)
 ├── Class718.lean          # n = 11 exact 15-class classification at height 718 (Lean 4)
