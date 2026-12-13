@@ -5,7 +5,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 [![Axioms: Standard Only](https://img.shields.io/badge/Axioms-Standard_Only-brightgreen.svg)](Audit.lean)
 
-**[中文文档 (README.zh-CN.md)](README.zh-CN.md)** · **[Preprint PDF (`paper/main.pdf`)](paper/main.pdf)** · **[LaTeX Source (`paper/main.tex`)](paper/main.tex)**
+**[中文文档 (README.zh-CN.md)](README.zh-CN.md)** · **[Preprint PDF (`paper/main.pdf`)](paper/main.pdf)** · **[LaTeX Source (`paper/main.tex`)](paper/main.tex) · [Revision 3 draft and proof supplement](paper/v3/README.md)**
 
 **Two replacements, §5(1).** Henry Chan Jung’s construction gives 2567 < 2810 at dimension 13. The Lean proofs establish the sharp local minimum over all 78 cores and the entry dimension and persistent-collision bound for every offset in his family. [Proofs and reproduction](fixed-total-audit/README.md) · [Jung’s paper](https://doi.org/10.5281/zenodo.25101201)
 
