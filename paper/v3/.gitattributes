@@ -1,0 +1,6 @@
+* text eol=lf
+*.pdf -text
+*.gz -text
+# Preserve the audited proof sources byte for byte, including mixed newlines.
+windows/**/*.lean -text whitespace=cr-at-eol,-blank-at-eof
+windows/**/*.py -text whitespace=cr-at-eol,-blank-at-eof

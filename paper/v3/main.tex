@@ -2,12 +2,21 @@
 
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
+\usepackage{booktabs,needspace}
 \usepackage{enumitem}
-\usepackage{microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\raggedbottom
+\allowdisplaybreaks[1]
+\setlength{\emergencystretch}{1.2em}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
+\hypersetup{pdftitle={Two-element replacements in Conway-Guy sets. Exact windows, first collisions and local rigidity},pdfauthor={Le Shen}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -22,68 +31,585 @@
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\lean}[1]{\texttt{#1}}
 
-\title[Conway--Guy Extension Dichotomy and an $n=11$ Classification]{Two-Element Extension Dichotomy for Conway--Guy Tails and a Machine-Checked Classification for $n = 11$}
-
+\title[Conway--Guy replacements and first collisions]{Two-element replacements in Conway--Guy sets\\
+Exact windows, first collisions and local rigidity}
 \author{Le Shen}
 \address{School of Ocean Science and Engineering, Shanghai Maritime University, Shanghai, China}
-\email{s17765152890@gmail.com}
-\urladdr{https://github.com/s17765152890-gif/conway-guy-rigidity}
-
-\subjclass[2020]{Primary 11B75; Secondary 05A17, 68V15}
-\keywords{Distinct subset sums, Conway--Guy sequence, local rigidity, Erd\H{o}s Problem \#1, Lean 4}
+\date{December 14, 2026}
+\subjclass[2020]{Primary 11B75, Secondary 05A17, 68V15}
+\keywords{Distinct subset sums, Conway--Guy sequence, signed sums, ballot paths, Lean 4}
 
 \begin{document}
-
 \begin{abstract}
-A finite set of positive integers is \emph{sum-distinct} if all of its subset sums are pairwise distinct. For the Conway--Guy sequence $u_0 = 0$, $u_1 = 1$, $u_n = 2u_{n-1} - u_{p(n)}$ with $p(n) = n - 1 - \operatorname{round}(\sqrt{2(n-1)})$ ($n \ge 2$), let $S_n = \{a_0(n) < a_1(n) < \dots < a_{n-1}(n) = u_n\}$ be the $n$-element Conway--Guy set ($a_i(n) = u_n - u_{n-1-i}$) and $C_{n-2} = S_n \setminus \{a_0(n), a_1(n)\}$ its top $(n-2)$-element tail.
+Henry Chan Jung constructed two-element replacements of the Conway--Guy sets that preserve the sum of the deleted pair. We determine exactly when each replacement has distinct subset sums. Write $K_m=\binom{m+4}{2}$, $N_1=20$ and $N_m=K_{m+1}+4$ for $m\ge2$. For index $m\ge1$ the replacement is positive from dimension $K_m$ and sum-distinct precisely for $K_m\le n<N_m$ in that domain. Its maximum lies below the sum of the two smallest seed elements from $K_m+3$ onward. The resulting intervals cover every $n\ge13$.
 
-Building on the signed subset-sum interval bounds of Lunnon (1988, Theorem~3.9), we give a self-contained Lean~4 formalization of the resulting two contiguous forbidden bands $[1, a_1(n)-a_0(n)-1]$ and $[a_1(n)+1, a_0(n)+a_1(n)-1]$ in the difference set of $C_{n-2}$ for all $n \ge 5$. From these bands we derive a sharp all-$n$ dichotomy for every $n$-element sum-distinct extension $C_{n-2} \cup \{x, y\}$ with $x, y \notin C_{n-2}$ and $0 < x < y < a_0(n) + a_1(n)$: away from the triangular transitions $p(n) = p(n-1)$ ($n \in \{5, 8, 12, 17, 23, \dots\}$), $(x, y) = (a_0(n), a_1(n))$ is unique; at every transition, the sole alternative is the same-height twin $(a_1(n) - a_0(n), a_0(n))$, which always exists by a universal $\{2d, 3d\} \mapsto \{d, 2d\}$ swap lemma (establishing the general transition pattern suggested by Lunnon).
-
-For $n = 11$ ($u_{11} = 594$, $a_0 + a_1 = 718$), we further establish across all $\binom{11}{2} = 55$ nine-element cores---allowing arbitrary permutations, unbounded replacements, and changes of subset-sum ordering---that every $11$-element sum-distinct set sharing at least nine elements with $S_{11}$ and bounded by $718$ is either $S_{11}$ or one of exactly $15$ explicit sets attaining $718$. At maximum exactly $718$ and overlap exactly seven, there are precisely two sets. We also formalize Henry Chan Jung's negative answer to the two-replacement question in the first version. At $n=13$ the least non-seed maximum with at least eleven entries retained is $2567<2810$. For Jung's offset family we distinguish entry below the height bound from the onset of persistent collisions. For offsets $6$, $7$, and $8$, we determine the exact intervals on which the construction meets the height bound and has distinct subset sums. These results concern local neighborhoods.
+We exclude earlier collisions by descending through triangular blocks while controlling the direction of exceptional steps in a signed path. At the first collision a recursion on the last block gives a ballot count of all equal-sum pairs, refined by subset sizes and intersection. Under the strict height bound we also classify extensions that retain the largest $n-2$ elements of the seed. At $n=11$ we classify all sum-distinct sets with at least nine entries retained and maximum at most $718$. The proofs are formalized in Lean~4.
 \end{abstract}
-
 \maketitle
 
-\section{Introduction}
+\section{Two choices of the retained core}\label{sec:intro}
 
-A finite set $A$ of positive integers is \emph{sum-distinct} (or \emph{dissociated}) if the $2^{|A|}$ sums $\sum_{a \in B} a$ ($B \subseteq A$) are pairwise distinct. Let $f(n)$ denote the minimum possible maximum element of an $n$-element sum-distinct set of positive integers \cite{OEIS-A276661,OEIS-A201052}. Erd\H{o}s's first problem \cite{Bloom-E1} asked whether $f(n) \gg 2^n$; while the asymptotic conjecture has been resolved \cite{FormalConjectures}, exact finite values and local structural properties of extremal constructions remain active subjects of investigation.
+A finite set of positive integers is \emph{sum-distinct} if different subsets have different sums. We study a local question. Starting with a sum-distinct set, which two entries can one change while keeping the largest entry below the sum of the two smallest original entries? For Conway--Guy sets, the answer depends sharply on which entries one removes. For $n\ge5$, deleting the two smallest leaves at most one alternative, and only at triangular transitions. Deleting the largest and third largest allows a different sum-distinct set in every dimension $n\ge13$.
 
-For finite $n$, Conway and Guy \cite{ConwayGuy1968} defined the integer sequence $u_0 = 0$, $u_1 = 1$,
+\subsection{The seed and the comparison height}
+Put $T_j=j(j+1)/2$. The Conway--Guy sequence \cite{ConwayGuy1968,OEIS-A005318} starts with $u_0=0$, $u_1=1$ and satisfies
 \begin{equation}\label{eq:cg-rec}
-  u_n = 2 u_{n-1} - u_{p(n)}, \qquad p(n) = n - r(n) \quad (n \ge 2),
+ u_n=2u_{n-1}-u_{p(n)},\qquad
+ p(n)=n-r(n),\qquad r(n)=1+\operatorname{round}\sqrt{2(n-1)}
+ \quad(n\ge2).
 \end{equation}
-where $r(n) = 1 + \operatorname{round}(\sqrt{2(n-1)})$ (so $p(n) = n - 1 - \operatorname{round}(\sqrt{2(n-1)})$) is the unique integer $s \ge 2$ satisfying
+Equivalently $r(n)$ is the integer $s\ge2$ for which
 \begin{equation}\label{eq:tri-range}
-  T(s) \le n < T(s+1), \qquad T(s) := \frac{(s-1)(s-2)}{2} + 2.
+ \tau(s)\le n<\tau(s+1),\qquad \tau(s)=T_{s-2}+2.
 \end{equation}
-The sequence begins $0, 1, 2, 4, 7, 13, 24, 44, 84, 161, 309, 594, 1164, 2284, \dots$ \cite{OEIS-A005318}. For each $n \ge 1$, the $n$-element Conway--Guy set is
+Indeed the two half-integer cutoffs for the square root give precisely these integer endpoints. Thus $p(n+1)-p(n)$ is zero or one. The first terms are
 \[
-  S_n := \{u_n - u_{n-1},\, u_n - u_{n-2},\, \dots,\, u_n - u_0\} = \{a_0(n) < a_1(n) < \dots < a_{n-1}(n) = u_n\},
+ 0,1,2,4,7,13,24,44,84,161,309,594,1164,2284,\ldots
 \]
-where $a_0(n) = u_n - u_{n-1}$ and $a_1(n) = u_n - u_{n-2}$. Lunnon \cite{Lunnon1988} analyzed the signed subset-sum spectrum of $u_n$, proving greedy non-improvability and verifying distinctness up to $n = 79$; Bohman \cite{Bohman1996} subsequently proved that every $S_n$ is sum-distinct and constructed generalized families improving upon $u_n$ starting at $n = 12$.
-
-For lower bounds, Dubroff, Fox, and Xu \cite{DFX2021} proved $f(n) \ge \binom{n}{\lfloor n/2 \rfloor}$, recently sharpened by Costa and Della Fiore \cite{CostaDellaFiore2026} via hypercube bandwidth to
+Write $S_n=\{u_n-u_i:0\le i<n\}=\{a_0(n)<\cdots<a_{n-1}(n)\}$, where $a_i(n)=u_n-u_{n-1-i}$. Bohman \cite{Bohman1996} proved that $S_n$ is sum-distinct. We call $S_n$ the seed, and call the largest entry of a set its height. The comparison height is
 \[
-  f(n) \ge H_n := \sum_{j=0}^{n-1} \binom{j}{\lfloor j/2 \rfloor}.
+ B_n=a_0(n)+a_1(n)=2u_n-u_{n-1}-u_{n-2}.
 \]
-At $n = 11$, this yields $H_{11} = 526$, whereas $S_{11}$ yields $u_{11} = 594$:
+Let $\Sigma(C)$ be the set of subset sums of $C$ and $D(C)=\Sigma(C)-\Sigma(C)$. For a sum-distinct core $C$, the subset sums after adjoining $0<x<y$ form four translates of $\Sigma(C)$ by $0,x,y,x+y$. These are pairwise disjoint exactly when
+\begin{equation}\label{eq:four}
+ x,\ y,\ y-x,\ x+y\ \notin D(C).
+\end{equation}
+The test includes the possibility that an inserted value repeats a core entry.
+
+\subsection{Jung's family and its two windows}
+Henry Chan Jung \cite{Jung} answered the question in \cite[\S5(1)]{ShenV1} by changing the deleted pair. Put $K_m=T_{m+3}$ for $m\ge0$ and, for $m\ge1$, set
+\begin{equation}\label{eq:family}
+\begin{aligned}
+ C&=S_n\setminus\{u_n,u_n-2\}, & \delta_m&=u_{K_m}-24,\\
+ x&=u_n-\delta_m, & y&=u_n-2+\delta_m,\\
+ J_{m,n}&=C\cup\{x,y\}, & G&=y-x=2u_{K_m}-50 .
+\end{aligned}
+\end{equation}
+Here $n\ge3$. Since $x+y$ equals the sum of the deleted pair, Bohman's theorem eliminates the fourth test in \eqref{eq:four}. Define
 \[
-  S_{11} = \{285, 433, 510, 550, 570, 581, 587, 590, 592, 593, 594\}.
+ E_m=K_m+3,\qquad N_1=20,\qquad N_m=K_{m+1}+4\quad(m\ge2).
 \]
-The exact value of $f(11)$ remains open within $526 \le f(11) \le 594$ \cite{OEIS-A201052,Dyson-Repo}. Recently, Notik \cite{Notik2026} introduced positive dual certificates for the real relaxation $f_{\mathbb{R}}(n)$, proving that every Conway--Guy set $S_n$ (and both Bohman families) is uniquely optimal inside its own polyhedral \emph{chamber}—the cone of vectors inducing the same linear ordering of all $2^n$ subset sums—and determining $f_{\mathbb{R}}(n) = f(n)$ for $n \le 8$.
 
-\subsection*{Contributions and attribution}
-Chamber optimality constrains perturbations that preserve the subset-sum ordering. In this note, we study \emph{cross-chamber} local rigidity under discrete element replacements of arbitrary magnitude and arbitrary induced subset-sum ordering. Our two main contributions are:
-\begin{enumerate}[label=\textup{(\arabic*)}]
-  \item an all-$n$ ($n \ge 5$) \emph{two-element tail-extension dichotomy} (Theorem~\ref{thm:dichotomy}) together with a list-level swap lemma for the replacement observed by Lunnon (Theorem~\ref{thm:swap}), derived from a self-contained Lean~4 formalization of the Lunnon-type signed subset-sum interval bounds \cite[Theorem~3.9]{Lunnon1988};
-  \item a complete machine-checked \emph{cross-chamber classification for $n = 11$} across all $\binom{11}{2} = 55$ nine-element cores of $S_{11}$ up to maximum $718$ (Theorem~\ref{thm:class718}).
-\end{enumerate}
-
-\begin{theorem}[Universal $\{2d, 3d\} \mapsto \{d, 2d\}$ swap lemma; \lean{ConwayGuy.swap\_3d\_to\_d}]\label{thm:swap}
-Let $C$ be any finite list of natural numbers and let $d \in \N$. If $(3d) :: (2d) :: C$ has distinct subset sums, then $(2d) :: d :: C$ also has distinct subset sums.
+\begin{theorem}[Exact windows]\label{thm:windows}
+Fix $m\ge1$. The two insertions are both positive exactly for $n\ge K_m$. On this domain $J_{m,n}$ has $n$ elements, shares exactly $n-2$ with $S_n$, and has maximum $y>u_n$. Moreover
+\begin{align*}
+ J_{m,n}\ \text{is sum-distinct}
+ &\iff K_m\le n<N_m,\\
+ J_{m,n}\ \text{is sum-distinct and }y<B_n
+ &\iff E_m\le n<N_m .
+\end{align*}
+The height inequality alone holds precisely for $n\ge E_m$.
 \end{theorem}
 
-Let $C_{n-2} := S_n \setminus \{a_0(n), a_1(n)\} = \{u_n - u_{n-3}, \dots, u_n - u_0\}$ denote the top $(n-2)$-element tail of $S_n$, and let $D(A) := \{s - t : s, t \in \Sigma(A)\}$ denote the set of differences of subset sums of $A$.
+Jung proved the height test and constructed a collision for every $n\ge N_m$. He verified the five intervals starting at $E_1,\ldots,E_5$ by exact computation \cite[Theorem~1 and \S4]{Jung}. The new exclusion runs from the first positive insertion through $N_m-1$ for every $m$. In particular the first three positive dimensions for each offset are sum-distinct even though they miss the strict height test. Section~\ref{sec:entry} gives the height and persistence arguments. Section~\ref{sec:descent} proves the exclusion.
+
+\begin{corollary}[Coverage and minimum within the family]\label{cor:cover}
+Every $n\ge13$ admits a sum-distinct $J_{m,n}$ with $u_n<\max J_{m,n}<B_n$. Among such rows the least height is attained at
+\[
+ m_*(n)=\min\{m\ge1:n<N_m\}.
+\]
+\end{corollary}
+\begin{proof}
+The first two intervals $[E_m,N_m)$ meet at $18,19$. For $m\ge2$ one has $N_m=E_{m+1}+1$, so consecutive intervals share just $E_{m+1}$ and nonconsecutive intervals are disjoint. They start at $13$ and cover all subsequent integers. If $m_*>1$, then $n\ge N_{m_*-1}\ge E_{m_*}$. For $m_*=1$ use $n\ge13$. Finally $y$ increases strictly with $m$ at fixed $n$.
+\end{proof}
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$m$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+\midrule
+First positive $K_m$ &10&15&21&28&36&45&55&66\\
+First below $B_n$ &13&18&24&31&39&48&58&69\\
+First collision $N_m$ &20&25&32&40&49&59&70&82\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Counting the first failures}
+Let $D_m$ be the number of unordered pairs of different subsets of $J_{m,N_m}$ with equal sums. The two subsets may intersect. At $m=1$ there are two pairs. For $m\ge2$ put $t=m-2$ and
+\[
+ F_c(t)=\binom{2t+c}{t}-\binom{2t+c}{t-2},
+ \qquad \binom{a}{b}=0\quad\text{if }b<0\text{ or }b>a .
+\]
+Theorem~\ref{thm:first-counts} gives
+\[
+ \boxed{\displaystyle D_m=2^{T_m-3}(4F_1(t)+5F_2(t)).}
+\]
+There are exactly $D_m$ repeated sums, each with two representations. Removing common elements leaves $F_1(t)+2F_2(t)$ distinct disjoint pairs. The proof identifies the last nonzero sign in successive triangular blocks. Its admissible positions encode a lattice path, and reflection counts the paths. The number of unused indices then determines the full distribution by intersection size.
+
+\subsection{Scope and related work}
+Let $f(n)$ be the minimum height over all sum-distinct sets of $n$ positive integers \cite{OEIS-A276661,OEIS-A201052}. The uniform lower bound $f(n)\gg 2^n$ in Erd\H{o}s Problem~\#1 \cite{Bloom-E1} has been disproved. Adamczewski and Bloom \cite[Appendix~B.1, Theorem~1]{AB} report that for every $\varepsilon>0$ there are arbitrarily large $n$ with $f(n)\le\varepsilon 2^n$. The local problem fixes the seed and a lower bound on overlap. For finite $n$, Dubroff, Fox and Xu \cite{DFX2021} obtained $f(n)\ge\binom{n}{\lfloor n/2\rfloor}$. Costa and Della Fiore \cite{CostaDellaFiore2026} strengthened this to
+\[
+ f(n)\ge\sum_{j=0}^{n-1}\binom{j}{\lfloor j/2\rfloor}.
+\]
+At $n=11$ this gives $526\le f(11)\le594$ using the seed for the upper bound. Notik \cite{Notik2026} proved optimality of each Conway--Guy set and of Bohman's two families within their respective chambers, which fix the ordering of the subset sums. Our replacements can change that ordering. The minimum in Corollary~\ref{cor:cover} ranges over Jung's offsets satisfying both tests. It gives no unrestricted minimum.
+
+Theorem~\ref{thm:dichotomy} treats the fixed upper tail. At $n=11$, Theorems~\ref{thm:class718} and~\ref{thm:seven} give fifteen non-seed sets of height at most $718$ with at least nine entries retained, and two sets of height exactly $718$ with exactly seven retained. Theorem~\ref{thm:jung} gives Jung's local minimum $2567$ at $n=13$ when at most two entries change.
+
+\section{Height entry and persistent collisions}\label{sec:entry}
+
+\subsection{The two left endpoints}
+The recurrence gives $u_{i+1}\ge3u_i/2$ for $i\ge1$. The first two cases are direct. Subsequently $p(i+1)\le i-2$, so induction gives $u_{p(i+1)}\le4u_i/9$. Write $k=K_m$, $a=K_{m-1}$. Since $k\ge10$ and $u_9=161$, we get $u_{k-1}<\delta_m<u_k$. Thus $x$ first becomes positive at $k$, and cannot coincide with any seed element. The other insertion exceeds $u_n$. In Lean the subtraction defining $x$ is natural subtraction, so $x=0$ below $k$. For the integer formula \eqref{eq:family} one has $x<0$ there. The positive domain is the same.
+
+For the height test of Jung \cite[\S2]{Jung}, put $W_n=u_n-u_{n-1}-u_{n-2}$. Then $y<B_n$ iff $W_n>u_k-26$. For $n\ge3$,
+\[
+ W_{n+1}-W_n=u_{n-2}-u_{p(n+1)}\ge0 .
+\]
+The guides $p(k+1),p(k+2),p(k+3)$ are $a,a,a+1$, respectively. Hence
+\[
+ W_{k+2}=u_k-2u_a\le u_k-48,\qquad
+ W_{k+3}=2u_k-2u_a-u_{a+1}>u_k.
+\]
+For the strict inequality use $k\ge a+4$ and $(3/2)^3u_{a+1}>2u_a+u_{a+1}$. This proves the entry law. The same repeated guide yields $u_{k+1}-u_k=u_k-u_a$, explaining Jung's telescoping offset $\sum_{j=1}^m(u_{K_j+1}-u_{K_j})=u_{K_m}-u_6$.
+
+\subsection{A signed witness through a repeated guide}\label{sec:propagate}
+We give the induction used to formalize Jung's persistence theorem \cite[\S3]{Jung}. At dimension $n$, let $q_n=p(n+1)$, the index used for the next update. This is the guide denoted by $p(n)$ in Jung's indexing. A word $f_0,\ldots,f_{n-1}$ on $\{-1,0,1\}$ with $f_0=f_2=0$ gives a collision if
+\begin{equation}\label{eq:witness}
+ \sum_{i<n}f_i=1,\qquad \sum_{i<n} f_i u_i-u_n=G .
+\end{equation}
+Indeed the signed sum of the core entries is $-G=x-y$. Adjoin $y$ to the positive side and $x$ to the negative side.
+
+At $m=1$, $n=20$, Jung's witness takes value $-1$ at $1,4,6,7,8,10,11,12$, value $+1$ at $5,9,13,14,\ldots,19$, and zero elsewhere. Direct substitution gives $G=568$. Keep all signs strictly above $q_n$ equal to $+1$ and require $f_{q_n}=0$ when $q_n=p(n)$, $+1$ otherwise. Subtract one at $q_n$ and append $+1$. The change in the second expression in \eqref{eq:witness} is $2u_n-u_{q_n}-u_{n+1}=0$. When the next guide advances, the new pivot lies in the positive tail. When it repeats, the old pivot was $+1$ and has just become zero, since the guide cannot repeat on two successive steps. The two omitted positions stay zero.
+
+For completeness, the Lean induction also passes from one offset to the next. Let $k=K_{m+1}$ and $l=K_{m+2}$. Starting at $N_m$, advance to $l+2$ and perform two more updates. The pivots $k+1,k+2$ both become zero, and the new pivot is $k+3$. Put $-1,+1$ at those two zeros, respectively. The sum of the signs stays fixed and the increment in the weighted sum is
+\[
+ u_{k+2}-u_{k+1}=2(u_k-u_{K_m}) .
+\]
+This gives \eqref{eq:witness} for $m+1$ at $l+4=N_{m+1}$. Induction supplies all starting words, and the update then gives a collision in every dimension $n\ge N_m$. The remaining task is to exclude \emph{every} collision in earlier positive dimensions, including those with a different coefficient sum.
+
+\section{Excluding earlier collisions}\label{sec:descent}
+
+\Needspace{6\baselineskip}
+\begin{theorem}\label{thm:no-early}
+For $m\ge1$ and $K_m\le n<N_m$, the set $J_{m,n}$ consists of $n$
+distinct positive integers and is sum-distinct.
+\end{theorem}
+
+Write $r=m+3$, $H=T_{r-1}$, $K=T_r$, $L=T_{r+1}$.
+The retained indices below $q$ form $I_q=[0,q)\setminus\{0,2\}$. Put
+\[
+ U(q)=\sum_{i<q}u_i,\qquad P(q)=\sum_{i\in I_q}u_i,\qquad E(q)=P(q)-u_q .
+\]
+For $n\ge K$ we have $x\ge24$ and $y>u_n$. By Bohman's theorem
+\cite{Bohman1996} the retained entries are sum-distinct, and their subset
+sums cannot differ by $x+y=u_n+(u_n-2)$. Thus it suffices to exclude
+the three differences $x,y,G$. This also excludes equality of a new
+entry with a retained one.
+
+A difference has the form $b u_n-M$ with
+$b=\sum_{I_n} f_i$, $M=\sum_{I_n} f_i u_i$ and $f_i\in\{-1,0,1\}$.
+Extend $f$ by zero. Each test gives a row $a$ of weight $W=\sum a_i u_i$
+and coefficient sum $B=\sum a_i$. With $\mathbf e_i$ a unit vector,
+\begin{equation}\label{eq:virtual}
+\begin{array}{c|l|r@{,\ }r}
+ b u_n-M & a & \multicolumn{2}{c}{(W,B)}\\ \hline
+ -G & f-b\mathbf e_n-2\mathbf e_K & -50&-2\\
+ x & f+(1-b)\mathbf e_n-\mathbf e_K & -24&0\\
+ y & -f+(b-1)\mathbf e_n-\mathbf e_K & -26&-2
+\end{array}
+\end{equation}
+Denote these three pairs by $\mathcal R$. For induction and reflection use
+\[
+ \mathcal A=\pm\bigl(\{(24,0),(26,2)\}\cup
+ \{(50,B): B\in\{-4,-2,0,2,4\}\}\bigr).
+\]
+
+\subsection{A cut preserving weight and coefficient sum}
+For an integer path $v_1,\ldots,v_t$ put $d_i=u_i-u_{i-1}$,
+$\Delta_i=v_i-v_{i+1}$ for $i<t$, and $W(v)=\sum_{i=1}^t v_i d_i$.
+The suffix sums $v_i=\sum_{j=i}^t a_j$ give
+\[
+ W(v)=\sum_{i<t}\Delta_i u_i+v_tu_t=W,\qquad v_1=B .
+\]
+Call the path ordinary through $h$ if $\Delta_2=0$ and $|\Delta_i|\le1$
+for $1\le i<h$. The endpoint $v_h$ is unrestricted.
+
+Set $g(j)=p(j)+1$ for $j\ge2$ and $c(i)=\max\{j:g(j)\le i\}$.
+By \eqref{eq:tri-range}, $c(T_s)=T_{s+1}$ for $s\ge1$, and $c$ increases
+by two just after each triangular index and by one elsewhere.
+Since $d_j=\sum_{g(j)\le i<j}d_i$, eliminating $d_t,\ldots,d_2$ in
+that order gives integer coefficients
+\begin{equation}\label{eq:descent-rho}
+ \rho_i=v_i+\sum_{i<j\le\min(t,c(i))}\rho_j,\qquad
+ \rho_1=W(v),\qquad
+ \rho_i=2\rho_{i+1}+\Delta_i\quad(g(t)\le i<t).
+\end{equation}
+In particular $v_t>0$ and $\Delta_i\ge-1$ on the last window force
+$\rho_i>0$ throughout it.
+
+We use three elementary bounds for $i\ge8$,
+\begin{equation}\label{eq:descent-growth}
+ 9u_i\le5u_{i+1},\qquad U(i)<5u_i/4,\qquad U(i)+50<u_{i+1}.
+\end{equation}
+Indeed $u_{j+2}\ge u_{j+1}+u_j$ follows by induction since
+$p(j+2)\le j-1$ for $j\ge1$ and $d_{j+2}=u_{j+1}-u_{p(j+2)}$. Thus $u_i\ge5u_{i-4}\ge5u_{p(i+1)}$.
+The second bound follows by induction from $U(8)=95$. The third follows
+for $i\ge9$ since $u_9=161$, and holds directly for $i=8$.
+
+\Needspace{6\baselineskip}
+\begin{lemma}\label{lem:anchor}
+Suppose $(W(v),v_1)\in\mathcal A$.
+\begin{enumerate}[label=(\alph*),nosep]
+\item An ordinary path of length $t\ge8$ is impossible.
+\item For $t\ge19$, if the path is ordinary through $13$, the coefficients
+$\rho_{14},\ldots,\rho_t$ cannot all be positive.
+\item For $t\ge19$, suppose the path is ordinary through
+$h\ge\max(13,g(g(t))-1)$ and $\Delta_i\le1$ for $i\le g(t)-2$.
+Then some $\rho_i\le0$ on $[g(t),t]$. The same holds if we allow
+$\Delta_q\le2$ at one triangular $q\ge h$ with $g(t)\le c(q)+1$ and $c(q)+2\le t$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (b) uses just the first twelve steps of \eqref{eq:descent-rho}.
+Appendix~\ref{app:descent} gives the integer elimination and checks (a)
+for $8\le t<19$.
+
+Suppose the last window in (c) is positive. By (b), choose the last
+$\rho_{s-1}\le0$ with $15\le s\le g(t)$. Stop elimination just before
+$s-1$. The remaining path is
+\[
+ z_i=v_i+\sum_{s\le j\le\min(t,c(i))}\rho_j\quad(i<s),\qquad
+ z_{s-1}=\rho_{s-1}\le0,\qquad W(z)=W(v).
+\]
+It agrees with $v$ through $a=g(s)-1$, where $8\le a\le h$.
+For $a\le i\le s-2$, $c(i+1)\ge s$ and $c(i+1)<t$ since $i+1<g(t)$.
+Each step therefore adds at least one positive integer to the correction.
+At the exceptional $q$ it adds both $\rho_{c(q)+1}$ and $\rho_{c(q)+2}$,
+since $c(q)\ge s-1$ there. Thus $z_a\le\cdots\le z_{s-1}\le0$.
+
+If $z_a=0$ this whole segment vanishes. If $z_a<0$ and a later term
+is negative, then $d_j\ge d_{a+1}$ for $j>a$, since $g(j+1)\le j-1$ for $j\ge2$. Hence
+\[
+ W(z)\le U(a)-u_a-d_{a+1}=U(a)-u_{a+1}<-50 .
+\]
+Thus cutting at $a$ preserves both $W$ and $v_1$ and leaves an ordinary
+path. This proves (a) by strong induction, since a zero endpoint reduces the length and a nonzero
+endpoint can be made positive by reflection, forcing positivity on the last
+window. Now (a) rules out the cut in (c) as well.
+\end{proof}
+
+Write $R(q,w,b)$ if digits $e_i\in\{0,1,2\}$ on $I_q$ have
+$\sum e_i u_i=w$ and $\sum e_i=b$.
+\Needspace{6\baselineskip}
+\begin{lemma}\label{lem:band}
+No row in $\{-1,0,1\}^{I_q}$ has weight $\pm50$ and coefficient sum in
+$\{0,\pm2,\pm4\}$. In particular, for $H\ge8$ and every $q$,
+\[
+ \neg R(q,P(H)-50,H-4).
+\]
+\end{lemma}
+\begin{proof}
+Take suffix sums after padding the signed row with zeros and apply
+Lemma~\ref{lem:anchor}(a). For the displayed claim, \eqref{eq:descent-growth}
+forces every digit above $H$ to vanish and $e_H\le1$. Pad missing
+digits by zero. Subtract one on $I_H$ and retain $e_H$. The signed
+weight is $-50$ and the sum is $-2$.
+
+More explicitly, for $3\le i\le j-2$ and $\sigma=\pm1$, a representation
+on $I_i$ of weight $E(j)-u_{i+1}-50\sigma$ cannot have any of the five
+counts $j-4+\delta$ with $\delta=0,\pm2,\pm4$. Pad to $I_j$ with zeros,
+put one at $i+1$, subtract one on $I_j$, and append a signed $+1$ at $j$.
+This gives weight $-50\sigma$ and sum $\delta$. Parity matters here,
+as $u_4-u_5-u_7=-50$ has coefficient sum $-1$.
+\end{proof}
+
+\subsection{Descent by one triangular block}
+For $h\le t$ call $v$ a staircase at $h$ if it is ordinary through $h$,
+all steps satisfy $\Delta_i\le1$, the step at $h$ is at least $-3$ when
+present, and all later steps are at least $-2$. Impose also the implication
+\begin{equation}\label{eq:linked}
+ h<j<t,\quad\Delta_j=-2\quad\Longrightarrow\quad
+ \Delta_h<0,\quad \Delta_i\le0\quad(h\le i<j).
+\end{equation}
+This directional condition survives a cut. The separate step bounds would admit a spurious solution. For example the path
+\[
+ (-2,-3,-3,-4,-3,-2,-3,-2,-1,-2,-3,-2,-1,-2,-2,0,-1,1,0,0,0)
+\]
+at $h=15$ has target $(-26,-2)$ and endpoint zero. It violates \eqref{eq:linked} since $\Delta_{17}=-2$ but $\Delta_{16}=1$ (\lean{prior\_needed}).
+
+\Needspace{6\baselineskip}
+\begin{lemma}\label{lem:stair}
+If $r\ge6$, $K\le t$ and $g(t)\le K+1$, no staircase at $K$
+has $(W(v),v_1)\in\mathcal R$.
+\end{lemma}
+\begin{proof}
+Remove trailing zeros down to length $K$ if necessary. Length $K$ is
+ordinary. A negative endpoint is impossible since reflection makes the
+last window positive and Lemma~\ref{lem:anchor}(c) applies with $h=K$.
+For a positive endpoint, take the last $\rho_b\le0$ on $[g(t),t]$,
+which exists by the same lemma. Equation~\eqref{eq:descent-rho} gives
+$\Delta_b\le-2$, hence $b\ge K$. Since $\Delta_b\ge-3$, we have
+$\rho_{b+1}=1$. Whenever $b<i<t$ and $\rho_i=1$, the lower bound
+$\Delta_i\ge-2$ forces $\rho_{i+1}=1$ as well. Elimination down to $b$ gives
+\[
+ z_i=v_i+\max(0,\min(t,c(i))-b)\quad(i\le b),\qquad
+ z_b=2+\Delta_b\le0 .
+\]
+Both target coordinates are unchanged, and no step increases.
+
+If $b>K$, then $z_b=0$. By \eqref{eq:linked},
+$z_K<0$ and $z_i\le0$ on $[K,b]$. Trim to the last negative term,
+at $t'\ge K$, and reflect. The reflected path is ordinary through
+$h=\min(K,g(b+1)-1)\ge13$, with $g(t')\le h+1$. Its last window is
+positive, contradicting Lemma~\ref{lem:anchor}(c).
+
+Thus $b=K$. The added term vanishes through $H$, increases first by
+$\min(2,t-K)$, then by ones until constant, since $c(H)=K$ and
+$c(H+1)=K+2$. The new path is a staircase at $H$. Indeed a step
+$-2$ after $H$ requires an increment there, so all previous increments
+back to $H$ were positive and the first was two. This proves
+\eqref{eq:linked}. The new endpoint $z_K$ is nonpositive and $g(K)=H$.
+Repeat until the staircase is at $15$ and has length $21$. Reflection
+again excludes a negative endpoint. Appendix~\ref{app:descent}
+checks the six remaining steps when the endpoint is zero.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:no-early}]
+Appendix~\ref{app:descent} treats $m=1,2$, including the exceptional
+$N_1=20$. Take $r\ge6$. Each row of \eqref{eq:virtual} gives a staircase
+at $K$ with $|\Delta_i|\le1$ for $K<i<n$. At $n=K$ the two added
+coefficients combine in the unrestricted endpoint. Since
+$g(L+2)=K+1$, Lemma~\ref{lem:stair} excludes every $K\le n\le L+2$.
+
+It remains to treat $n=L+3$, with $g(n)=K+2$. A zero endpoint reduces
+to the preceding case. A positive endpoint would give a positive last
+window, contrary to Lemma~\ref{lem:anchor}(c). For $x$ or $y$ a negative
+endpoint is equally impossible after reflection, since the exceptional
+step at $K$ is then at most two and $c(K)=L$.
+
+For $-G$ a negative endpoint means $b>0$. Since $M=b u_n+G\le P(n)$,
+\eqref{eq:descent-growth} forces $b=1$. Hence $e_i=1-f_i$ yields
+$R(n,E(n)-G,L)$. Set
+\[
+ X=49+\sum_{j=0}^{r-2}u_{T_j},\qquad V=E(L)+50 .
+\]
+For clarity, $E(3)=-3$ and $E(i+1)-E(i)=u_{p(i+1)}$ for $i\ge3$.
+Up to $T_s$, the indices $p(4),\ldots,p(T_s)$ run from $1$ to
+$T_{s-1}-1$ in order, repeating exactly $T_1,\ldots,T_{s-2}$ once
+each by \eqref{eq:tri-range}. Consequently
+$E(T_s)=P(T_{s-1})-1+\sum_{j=1}^{s-2}u_{T_j}$ for $s\ge3$.
+Also $p(L+1)=p(L+2)=K$ and $p(L+3)=K+1$. These give
+\[
+ E(K)=P(H)+X-50,\qquad V=P(K)+u_H+X,\qquad E(n)-G=V+u_{K+1}.
+\]
+Here $V<u_K+5u_H$ by $X\le U(H)+49$ and \eqref{eq:descent-growth}.
+Since $u_K\ge13u_H$ by six Fibonacci steps and
+$u_{K+i}=2u_{K+i-1}-u_H$ for $i=1,2$, we get
+\[
+ 2P(K)<V+u_{K+1}<u_{K+2}<2u_{K+1}.
+\]
+Thus all digits above $K+1$ vanish. If $e_{K+1}=1$, the remaining digits
+padded to $I_L$ give $R(L,V,L-1)$. Subtract one on $I_L$ and append
+$+1$ at $L$. This gives signed weight $50$ and sum $2$, contradicting
+Lemma~\ref{lem:band}.
+
+If $e_{K+1}=0$, then $e_K=1$ or $2$. In the first case complement the
+remaining digits on $I_K$ by $e_i\mapsto2-e_i$. Their weight and sum are
+\[
+ 2P(K)-(V+u_{K+1}-u_K)=P(H)-50,\qquad 2(K-2)-(L-1)=H-4,
+\]
+excluded by Lemma~\ref{lem:band}. In the second case the remaining weight
+is $V-u_H$ and the sum is $L-2$. Pad to $I_L$, subtract one there,
+and add $+1$ at both $H$ and $L$. The result again has weight $50$
+and sum $2$. Its suffix path ends at $+1$ with a possible step of two
+at $H$, so its last window is positive. Apply Lemma~\ref{lem:anchor}(c) with $t=L$, $h=q=H$ and
+$c(H)=g(L)=K$. This excludes the last case.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:windows}]
+The bracket for $\delta_m$ in Section~\ref{sec:entry} proves positivity and exact overlap. Theorem~\ref{thm:no-early} supplies distinctness up to $N_m-1$. Equation~\eqref{eq:witness} and its propagation give all failures from $N_m$ on. Intersecting the first interval with the height test gives the second.
+\end{proof}
+
+\subsection{Why each repeated sum has two representations}\label{sec:onlygap}
+
+\begin{proposition}\label{prop:singles}
+For every $m\ge1$ and $n\ge K_m$, neither $x$ nor $y$ belongs to $D(C)$. Every collision exchanges $x$ and $y$. Each subset sum has at most two representations.
+\end{proposition}
+\begin{proof}
+Write $K=K_m$, $L=K_{m+1}$. A single-entry test in \eqref{eq:virtual} gives a path with target $(-24,0)$ or $(-26,-2)$, ordinary steps except for $\Delta_K\in[-2,0]$ when $K<n$, and the pin $v_2=v_3$. For $K<n$, adding one to $\Delta_K$ and leaving the other steps unchanged recovers $f$ for the $x$ test and $-f$ for the $y$ test. The terminal coefficient is determined by the prescribed sum. Thus for $K<n<N_m$ such a path would contradict Theorem~\ref{thm:no-early}. For prefixes with endpoint between $8$ and $K$ we use Lemma~\ref{lem:anchor} on the ordinary path.
+
+Suppose a path survives with minimal endpoint $n\ge N_m$. A zero last value permits immediate truncation. Otherwise reflect the whole path if necessary to make the last value positive, keeping track of the target sign. Now the upper step bound is one except for a possible two at $K$. We have $g(n)>K$ and $n\ge L+2$. In the backward elimination the coefficients from $g(n)$ through $n$ are positive by the ordinary lower step bound there. If all coefficients from 14 on are positive, use the initial inequalities of Lemma~\ref{lem:anchor}(b). At $K=10$ the first seven steps are still ordinary. Before reflection $\Delta_{10}\le0$ suffices since only the upper bound on that step is used. After reflection $\Delta_{10}\le2$ replaces $j+1\le2k$ by $j\le2k$ in Appendix~\ref{app:descent}. For each of $(24,0),(26,2)$ the same elimination leaves no integer $b$ in any of the $3^6$ cases.
+
+Otherwise let $t-1\ge14$ be the last nonpositive coefficient. Set $a=g(t)-1\ge8$ and eliminate the suffix $[t,n]$. The residual $z$ agrees with the path through $a$, has $z_{t-1}\le0$ and vanishes from $t$ on. On $[a,t-1]$ it is nondecreasing except possibly across $K$. Indeed each step of the eliminating vector drops by at least one. If the residual drops at $K$, then $t\ge L+2$, since for $t<L+2$ both indices $L+1,L+2$ belong to the positive suffix and $c(K)=L$, $c(K+1)=L+2$. A drop requires $a\le K$, hence $t\le c(K+1)=L+2$. Thus $t=L+2$, $a=K$ and the positive drop $\Delta_K-\rho_{L+2}$ is exactly one. The prefix through $K+1$ is now ordinary.
+
+For clarity, on a nondecreasing front starting at $j=a$ (or $j=K+1$ in the last case) every value is nonpositive. If the first is zero the front vanishes. If it is negative, a further negative value would give
+\[
+ \sum_{i=1}^n z_i d_i
+ \le U(j)+\mathbf 1_{\{K<j\}}u_K-u_{j+1}<-50 .
+\]
+Here summation by parts bounds the prefix using its upper step bounds, and the additional negative value costs at least $d_{j+1}$. With no extra step use \eqref{eq:descent-growth}. For $j>K$ use $U(j)+u_{j-1}+50<u_{j+1}$ for $j\ge11$. This holds at 11 and the margin increases by $u_{j-1}-u_{p(j+1)}-u_{p(j+2)}>0$ at each step, since $p(j+2)\le j-3$ and $u_{j-1}\ge(3/2)^2u_{j-3}$. Thus the dot product survives on the shorter prefix. An ordinary prefix contradicts Lemma~\ref{lem:anchor}. Otherwise undo the reflection and apply minimality at the same $K$. This is the endpoint induction in \lean{side\_impossible}.
+
+Finally, $x+y\notin D(C)$ by the fixed total. Of the four translates in \eqref{eq:four}, only those by $x$ and $y$ can meet. Each translate is itself repetition-free.
+\end{proof}
+
+\Needspace{16\baselineskip}
+\section{Counting the first collisions}\label{sec:first-counts}
+
+Fix $n=N_m$. A collision is an unordered pair of distinct subsets of
+$J_{m,n}$ with equal sum. Write the pair as $(A,B)$ with $y\in A$.
+Proposition~\ref{prop:singles} puts $x$ in $B$ and neither new element in the
+intersection. We count these pairs by
+\[
+ k=|A\cap B|,\qquad a=|A\setminus B|,\qquad b=|B\setminus A|.
+\]
+Throughout this section a binomial coefficient is zero when its lower
+index is negative or exceeds its upper index.
+
+\Needspace{6\baselineskip}
+\begin{theorem}[First collisions by intersection size]\label{thm:first-counts}
+For $m\ge2$ put $t=m-2$ and
+\[
+ F_c(t)=\binom{2t+c}{t}-\binom{2t+c}{t-2},
+ \qquad U=F_1(t),\qquad V=F_2(t).
+\]
+For each $k\ge0$ the following table gives all classes and their counts.
+\[
+\begin{array}{ccc}
+\toprule
+  \text{Parameter} & (a,b) & \text{Number of pairs}\\
+\midrule
+  m=1 & (10,9) & \binom{1}{k}\\[2pt]
+  m\ge2 & (2m+8,2m+7) & (U+V)\binom{T_m-1}{k}\\[2pt]
+  m\ge2 & (2m+9,2m+8) & V\binom{T_m-3}{k}\\
+\bottomrule
+\end{array}
+\]
+In particular the number $D_m$ of sums with two representations satisfies
+\[
+ D_1=2,\qquad D_m=2^{T_m-3}(4U+5V)\quad(m\ge2).
+\]
+There are $2^{N_m}-D_m$ distinct subset sums.
+\end{theorem}
+
+For example, at $m=2$ and $n=25$ the three disjoint pairs have sums
+$91\,382\,789$, $99\,693\,846$ and $91\,384\,989$. The retained indices unused by either subset in each pair
+are $\{3,8\}$, $\varnothing$ and $\{3,14\}$, respectively. Choosing common
+elements gives $4+1+4=9$ repeated values.
+
+\subsection*{From subsets to words}
+Let $I_q=\{0,\ldots,q-1\}\setminus\{0,2\}$. At $i\in I_n$ let $f_i$
+be the indicator of $u_n-u_i$ in $A$ minus its indicator in $B$.
+Set $f_0=f_2=0$. The signed word $f$ satisfies
+\begin{equation}\label{eq:word-target}
+ \sum_{i\in I_n} f_i u_i=\beta u_n+G,\qquad
+ \beta=\sum_{i\in I_n}f_i=a-b,\qquad f_i\in\{-1,0,1\}.
+\end{equation}
+Conversely, the signs determine the two differences of the subsets once
+$y$ and $x$ have been put on their respective sides. Each zero on $I_n$
+allows the corresponding element to be put in both subsets or in neither.
+Thus a word with $Z$ such zeros gives exactly $\binom Zk$ pairs with
+intersection size $k$. The word and the common subset can both be read
+back from the pair, so there is no factor of two.
+
+\subsection*{Recursion on triangular blocks}
+For a variable $r\ge4$ write $H=T_{r-1}$ and $K=T_r$. For $H\le z<K$
+let $\mathcal W_r(z)$ consist of digit words on $I_K$ with
+\[
+ e_i\in\{0,1,2\},\qquad
+ \sum e_i u_i=P(z)+u_K-50,\qquad \sum e_i=z-3.
+\]
+We write zeros at the two omitted positions when displaying a word.
+All index intervals below are half-open unless indicated otherwise.
+
+\Needspace{6\baselineskip}
+\begin{lemma}\label{lem:word-recursion}
+Every solution of \eqref{eq:word-target} has $\beta=1$. For $m\ge2$,
+take $r=m+3$. Its suffix is $f_K=f_{K+1}=-1$ and $f_i=1$ for
+$K+2\le i<n$. The prefixes $e_i=1+f_i$ on $I_K$ run bijectively
+through $\mathcal W_r(H+1)$.
+
+For $r\ge5$ the set $\mathcal W_r(H)$ is empty. If $H<z<K$, every
+word in $\mathcal W_r(z)$ is obtained uniquely by taking $z\le p<K$,
+a word in $\mathcal W_{r-1}(p-r)$ and appending the following block
+in increasing index order.
+\[
+\begin{array}{c|ccccc}
+ i & H & H<i<z & z\le i<p & p & p<i<K\\ \hline
+ e_i & 0 & 1 & 0 & 2 & 1
+\end{array}
+\]
+At $r=4$ the complete list of pairs $(z,e)$ is
+\[
+ \mathsf A=(8,\mathtt{0001020002}),\quad
+ \mathsf B=(9,\mathtt{0000020202}),\quad
+ \mathsf C=(9,\mathtt{0001020012}).
+\]
+\end{lemma}
+
+\begin{proof}
+The elimination argument in Appendix~\ref{sec:triangular-suffix}
+proves the assertion about $\beta$, the initial reduction and the
+necessity of the displayed block. To check the reverse step, note that
+$E(K)-E(p)=P(H)-P(p-r)$ by summing
+$E(i+1)-E(i)=u_{i-r}$ for $p\le i<K$.
+The block adds $z+r-p$ to the digit sum and adds
+\[
+ P(z)-P(H+1)+2u_p+P(K)-P(p+1)
+   =P(z)+u_K-P(p-r)-u_H
+\]
+to the weight. This gives both equations in the definition of
+$\mathcal W_r(z)$. The last digit $2$ in the block determines $p$.
+For the roots, read positions from right to left, subtracting
+$(e_i u_i,e_i)$ from the two targets for each possible digit and
+keeping precisely the branches ending at $(0,0)$. This gives the three
+words above for $z=6,7,8,9$ taken together.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:first-counts}]
+For $m=1$ the digits $1-f_i$ on $I_{20}$ have targets $(4458,17)$.
+The same subtraction gives the unique word
+$\mathtt{02012022202220000000}$. Its one retained digit $1$ gives one
+free position.
+
+For $m\ge2$ fix a root and read the recursion from that root towards
+the prescribed final word. At level $r$ put $i_r=T_r-z$.
+The preceding level has $i_{r-1}=T_r-p$. Thus $i_4=h$ is $2$ for
+$\mathsf A$ and $1$ for $\mathsf B,\mathsf C$, and $i_{m+3}=m+2$.
+There are $t=m-2$ intermediate choices. They are exactly the weakly
+increasing sequences starting at or above $h$ with $i_{4+j}\le j+3$
+for $1\le j\le t$. Indeed these bounds give $H<z\le p<K$ at every
+step, and $i_{r-1}$ recovers the pivot $p$.
+
+Put $c=3-h$. Draw a path from $(0,0)$ to $(t,t+c)$ with unit east and
+north steps, placing its $j$th east step at height $i_{4+j}-h$.
+Reading the heights recovers the sequence. The bounds say that the
+path stays at or below $y=x+c+1$. Reflect the part of a violating path
+after its first visit to $y=x+c+2$ in that line. The new endpoint is
+$(t-2,t+c+2)$ and every path to this endpoint meets the line.
+Reflection is its own inverse. Hence the root contributes $F_c(t)$
+words, including the cases $t<2$ when no path violates the bound.
+
+To count free positions, let $\epsilon=2$ for $\mathsf B$ and $0$
+for the other roots. At level $r$ the number $Z_r$ of retained digits
+equal to $1$ satisfies
+\[
+ Z_r+\epsilon+2=T_{r-3}+z-H.
+\]
+This holds for the three roots, whose counts are $1,0,2$ in order.
+The appended block contributes $(z-H-1)+(K-p-1)$, exactly the
+increment on the right when the preceding parameter is $p-r$.
+The final suffix adds no free positions. Thus $U+V$ words have
+$Z=T_m-1$, and $V$ have $Z=T_m-3$.
+
+Now $a+b=n-Z$ and $a-b=1$. Substitution of $N_1=20$ or
+$N_m=T_m+4m+14$ for $m\ge2$ gives the displayed classes.
+Summing $\binom Zk$ over $k$ gives $2^Z$ choices per word.
+Since no sum has three representations, each pair accounts for one
+repeated value and reduces the number of distinct sums by one.
+\end{proof}
+
+\Needspace{12\baselineskip}
+\section{Rigidity for the fixed upper tail}\label{sec:tail}
+
+Keeping the largest $n-2$ elements gives a different conclusion. Write
+$C_{n-2}=S_n\setminus\{a_0(n),a_1(n)\}$. This core differs from $C$ in \eqref{eq:family}. We retain the statements from the earlier version \cite{ShenV1} and include the proofs to make the comparison precise.
+
+\Needspace{6\baselineskip}
+\begin{theorem}[Universal $\{2d, 3d\} \mapsto \{d, 2d\}$ swap lemma]\label{thm:swap}
+Let $C$ be any finite list of natural numbers and let $d \in \N$. If $(3d) :: (2d) :: C$ has distinct subset sums, then $(2d) :: d :: C$ also has distinct subset sums.
+\end{theorem}
 
 \begin{proposition}[Double forbidden bands, after Lunnon {\cite[Theorem~3.9]{Lunnon1988}}]\label{prop:bands}
 For every $n \ge 5$,
@@ -94,55 +620,22 @@ For every $n \ge 5$,
 \]
 \end{proposition}
 
-Both inclusions in Proposition~\ref{prop:bands} (\lean{ConwayGuy.band1\_forbidden}, \lean{band2\_forbidden}) follow from Lunnon's characterization of signed subset-sum intervals of the Conway--Guy sequence \cite[Theorem~3.9]{Lunnon1988}. In Section~2 we present a short, self-contained inductive proof of the exact bias-$k$ interval coverage (Theorem~\ref{thm:coverage}, \lean{ConwayGuy.cg\_coverage}) engineered for direct Lean~4 formalization. Applying Proposition~\ref{prop:bands} to two-element extensions of $C_{n-2}$ yields our sharp all-$n$ dichotomy (\lean{ConwayGuy.tail\_rigidity\_dichotomy}, \lean{tail\_unique\_non\_step}, \lean{tail\_twin\_exists}).
-
+\Needspace{6\baselineskip}
 \begin{theorem}[All-$n$ tail extension dichotomy]\label{thm:dichotomy}
-Let $n \ge 5$ and let $x, y \in \N \setminus C_{n-2}$ satisfy $0 < x < y < a_0(n) + a_1(n)$. If the $n$-element set $C_{n-2} \cup \{x, y\}$ is sum-distinct, then either:
+Let $n \ge 5$ and let $x, y \in \N \setminus C_{n-2}$ satisfy $0 < x < y < a_0(n) + a_1(n)$. If the $n$-element set $C_{n-2} \cup \{x, y\}$ is sum-distinct, then one of the following holds.
 \begin{enumerate}[label=\textup{(\roman*)}]
   \item $(x, y) = (a_0(n), a_1(n))$, or
   \item $p(n) = p(n-1)$ and $(x, y) = (a_1(n) - a_0(n), a_0(n))$.
 \end{enumerate}
-The equality $p(n) = p(n-1)$ holds precisely at the triangular transition points $n = T(s) = \binom{s-1}{2} + 2 \in \{5, 8, 12, 17, 23, \dots\}$ ($s \ge 4$). At every such transition, $C_{n-2} \cup \{a_1(n) - a_0(n), a_0(n)\}$ is an $n$-element sum-distinct set with the same maximum element $u_n$. Here we use Bohman's theorem \cite{Bohman1996}. The Lean proof identifies the row indexed by $0\le i<n$ with the differences $u_n-u_i$, reconciles the rounded guide with the triangular recurrence, and transfers distinctness from positions to subsets of the row. Applying the swap lemma then gives \lean{BohmanAudit.Paper.triangular\_twin} without a seed hypothesis.
+The guide repeats precisely at $n=\tau(s)=\binom{s-1}{2}+2$ for $s\ge4$, giving $5,8,12,17,23,\ldots$. At every such transition the second pair gives a sum-distinct set with the same maximum $u_n$.
 \end{theorem}
 
-The disjointness hypothesis $x, y \notin C_{n-2}$ (equivalently $|C_{n-2} \cup \{x, y\}| = n$) is essential when stating Theorem~\ref{thm:dichotomy} in set notation, since choosing $x, y \in C_{n-2}$ would collapse $C_{n-2} \cup \{x, y\}$ to the $(n-2)$-element set $C_{n-2}$. In the Lean formalization, this is automatic because \lean{sums (y :: x :: cgTail n)} operates on a list, where any repeated entry produces a duplicate subset sum. Lunnon \cite[Section~5, p.~309]{Lunnon1988} observed the triple $\{2d,3d,4d\}$ in the Conway--Guy sets for $n=3,5,8$, described the replacement of $3d$ by $d$, and asked whether the pattern holds at the triangular transitions in general. The same-height twins at $n=5$ and $n=8$ are also recorded in computational tables \cite{OEIS-A096858,OEIS-A276661}. Theorem~\ref{thm:dichotomy} establishes the transition pattern for $n\ge5$ and classifies \emph{all} extensions of the fixed tail $C_{n-2}$ under the stated strict height bound: the twin is the unique non-seed extension at a transition, and no non-seed extension exists off the transitions. The swap operation itself is not new.
+Lunnon \cite[Section~5, p.~309]{Lunnon1988} observed the triple $\{2d,3d,4d\}$ at $n=3,5,8$, described the replacement of $3d$ by $d$ and asked about its recurrence at transitions. The examples at $5$ and $8$ also appear in tables \cite{OEIS-A096858,OEIS-A276661}. Theorem~\ref{thm:dichotomy} proves the general transition statement for $n\ge5$ and rules out any further extensions under the strict bound.
 
-At $n = 11$, we have $a_0(11) = 285$, $a_1(11) = 433$, $a_0(11) + a_1(11) = 718$, and $p(11) = 6 \ne 5 = p(10)$ (\lean{ConwayGuy.cg\_n11\_params}). Theorem~\ref{thm:dichotomy} thus explains conceptually why $C_9 = S_{11} \setminus \{285, 433\}$ admits no alternative pair below $718$. Extending from the single top core $C_9$ to \emph{all} $\binom{11}{2} = 55$ nine-element cores of $S_{11}$ yields a complete cross-chamber classification.
-
-\begin{definition}[Two-replacement neighborhood; \lean{Lower.TwoReplacements}]
-A list $l$ of natural numbers satisfies \lean{TwoReplacements l} if there exist $a, b \in S_{11}$ with $a < b$ and $x, y \in \N$ with $0 < x < y$ such that $l$ is a permutation of $y :: x :: ((S_{11}.\mathrm{erase}\,a).\mathrm{erase}\,b)$.
-\end{definition}
-
-Note that reinserting one or both deleted elements is permitted, so \lean{TwoReplacements} covers every $11$-element set retaining at least $9$ elements of $S_{11}$, in any order and with unbounded replacement values.
-
-\begin{theorem}[Complete $n = 11$ two-replacement classification]\label{thm:class718}
-Let
-\[
-  P := \{285, 287, 288, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 302\},
-\]
-and for $t \in P$ define $F(t) := \{t, 510, 550, 570, 581, 587, 590, 592, 593, 594, 718\}$. For any list $l$ of natural numbers:
-\begin{enumerate}[label=\textup{(\roman*)}]
-  \item $l$ satisfies \lean{TwoReplacements l}, $\max(l) \le 718$, and $(\mathrm{sums}\; l).\mathrm{Nodup}$ if and only if $l$ is a permutation of $S_{11}$ or of $F(t)$ for some $t \in P$.
-  \item The $15$ lists $F(t)$ ($t \in P$) are pairwise non-permutable and none is a permutation of $S_{11}$.
-  \item In particular, no sum-distinct $l$ in \lean{TwoReplacements} satisfies $\max(l) \le 717$ unless $l$ is a permutation of $S_{11}$, and none satisfies $\max(l) \le 593$.
-\end{enumerate}
-\end{theorem}
-
-The witness $F(285)$ genuinely leaves the chamber of $S_{11}$: sorting elements increasingly as $b_1 < \dots < b_{11}$, we have $b_2 + b_{11} = 510 + 718 = 1228 > 1120 = 550 + 570 = b_3 + b_4$, whereas in $S_{11}$ we have $433 + 594 = 1027 < 1060 = 510 + 550$.
-
-For comparison, we record the original two-algorithm diagnostic for overlap at least eight.
-
-\begin{observation}[Three-replacement diagnostic for $S_{11}$; \lean{probe3.py}]\label{obs:three}
-Exhausting all $\binom{11}{8} = 165$ eight-element cores of $S_{11}$ up to cap $718$ yields no non-seed sum-distinct set with maximum $\le 717$ (hence improving $594$ to $\le 593$ requires replacing at least four elements of $S_{11}$). At maximum $718$, there are exactly $18$ non-seed sum-distinct sets: the $15$ sets $F(t)$ of Theorem~\ref{thm:class718} together with three overlap-$8$ sets, all obtained by adding multiples $\{148, 296, 444\}$ of $a_1(11) - a_0(11) = 148$ alongside $718$.
-\end{observation}
-
-Theorems~\ref{thm:swap}, \ref{thm:dichotomy}, and~\ref{thm:class718}, together with Proposition~\ref{prop:bands} and Theorem~\ref{thm:coverage}, are completely formalized in Lean~4.19.0 \cite{Repo}. Throughout, every declaration uses only standard Lean axioms (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}), with zero \lean{sorry}, \lean{admit}, \lean{native\_decide}, or external oracles.
-
-\section{Formalized Bias-\texorpdfstring{$k$}{k} Coverage for the Conway--Guy Sequence}
-
+\subsection{Signed interval coverage}
 To formalize Proposition~\ref{prop:bands} uniformly for all $n \ge 5$ inside Lean~4, we give a self-contained inductive proof of the Lunnon-type signed subset-sum interval bounds \cite[Theorem~3.9]{Lunnon1988} graded by coefficient sum (bias).
 
-\begin{definition}[Bias-$k$ signed subset sums; \lean{ConwayGuy.Reachable}]
+\begin{definition}[Bias-$k$ signed subset sums]
 For integers $m \ge 0$ and $k \in \Z$, let
 \[
   \mathcal{S}_k(m) := \left\{ \sum_{j=0}^{m} \varepsilon_j u_j : \varepsilon_j \in \{-1, 0, 1\},\ \sum_{j=0}^{m} \varepsilon_j = k \right\} \subseteq \Z.
@@ -159,21 +652,22 @@ For $m \ge 0$ and $0 \le k \le m + 1$, define integer endpoints $L(m, k)$ and $R
   R(m, 0) &:= u_{m+2} - u_{m+1} - 1, \\
   R(m, k) &:= u_{m+2-k} - 1 + \sum_{j=m+2-k}^{m} u_j \qquad (1 \le k \le m+1).
 \end{align*}
-Note that $L(m, 0) = -R(m, 0)$, $R(m, 1) = u_{m+1} - 1$, and whenever $L(m, k) > R(m, k)$ the integer interval $[L(m,k), R(m,k)]$ is empty. Immediate telescoping from the definitions and \eqref{eq:cg-rec} yields four exact identities:
+Note that $L(m, 0) = -R(m, 0)$, $R(m, 1) = u_{m+1} - 1$, and whenever $L(m, k) > R(m, k)$ the integer interval $[L(m,k), R(m,k)]$ is empty. Immediate telescoping from the definitions and \eqref{eq:cg-rec} yields four exact identities.
 \begin{align}
   L(m+1, k) &= -u_{m+1} + L(m, k+1), \label{eq:L-sub}\\
   R(m+1, k+1) &= u_{m+1} + R(m, k) \qquad (0 \le k \le m+1), \label{eq:R-add}\\
   L(m, k) - L(m+1, k) &= u_{m+1} - u_{p(m+k+3)}, \label{eq:idA}\\
   \bigl(u_{m+1} + L(m, k)\bigr) - L(m, k+1) &= u_{m+1} - u_{p(m+k+3)}. \label{eq:idB}
 \end{align}
-Summing \eqref{eq:idB} from $k = 0$ and using $u_{m+1} + L(m, 0) = 1 + 2u_{m+1} - u_{m+2} = 1 + u_{p(m+2)}$ gives the telescoping representation (\lean{ConwayGuy.u\_add\_L\_eq\_sumP}):
+Summing \eqref{eq:idB} from $k = 0$ and using $u_{m+1} + L(m, 0) = 1 + 2u_{m+1} - u_{m+2} = 1 + u_{p(m+2)}$ gives the telescoping representation (\lean{ConwayGuy.u\_add\_L\_eq\_sumP}).
 \begin{equation}\label{eq:sumP}
   u_{m+1} + L(m, k) = 1 + \sum_{j=0}^{k} u_{p(m+2+j)}.
 \end{equation}
 
-The entire all-$n$ induction hinges on one elementary property of the triangular index $r(n)$.
+We use the following property of the triangular index $r(n)$.
 
-\begin{lemma}[Triangular shift lemma; \lean{ConwayGuy.cgR\_shift}, \lean{cgP\_shift\_bound}]\label{lem:shift}
+\Needspace{6\baselineskip}
+\begin{lemma}[Triangular shift lemma]\label{lem:shift}
 For all integers $m \ge 1$ and $k \ge 1$, if $p(m + k + 1) < m$, then $r(m + 1) \ge k + 1$, $k \le m$, and
 \[
   p(m + 1 + i) \le m - k + i \qquad \text{for every } i \ge 0.
@@ -181,10 +675,11 @@ For all integers $m \ge 1$ and $k \ge 1$, if $p(m + k + 1) < m$, then $r(m + 1) 
 \end{lemma}
 
 \begin{proof}
-Since $p(t) = t - r(t)$, the hypothesis $p(m+k+1) \le m - 1$ is equivalent to $r(m+k+1) \ge k + 2$, which by \eqref{eq:tri-range} means $m + k + 1 \ge T(k+2)$. Because $T(k+2) = T(k+1) + k$, subtracting $k$ gives $m + 1 \ge T(k+1)$, i.e., $r(m+1) \ge k + 1$. Since $r(t) \le t$ for $t \ge 2$, this implies $k + 1 \le m + 1$, so $k \le m$. Finally, by monotonicity of $r$, for every $i \ge 0$ we have $r(m+1+i) \ge r(m+1) \ge k+1$, whence $p(m+1+i) = (m+1+i) - r(m+1+i) \le m - k + i$.
+Since $p(t) = t - r(t)$, the hypothesis $p(m+k+1) \le m - 1$ is equivalent to $r(m+k+1) \ge k + 2$, which by \eqref{eq:tri-range} means $m + k + 1 \ge \tau(k+2)$. Because $\tau(k+2) = \tau(k+1) + k$, subtracting $k$ gives $m + 1 \ge \tau(k+1)$, i.e., $r(m+1) \ge k + 1$. Since $r(t) \le t$ for $t \ge 2$, this implies $k + 1 \le m + 1$, so $k \le m$. Finally, by monotonicity of $r$, for every $i \ge 0$ we have $r(m+1+i) \ge r(m+1) \ge k+1$, whence $p(m+1+i) = (m+1+i) - r(m+1+i) \le m - k + i$.
 \end{proof}
 
-\begin{lemma}[Overlap bound; \lean{ConwayGuy.overlap\_bound}]\label{lem:overlap}
+\Needspace{6\baselineskip}
+\begin{lemma}[Overlap bound]\label{lem:overlap}
 For all $m \ge 0$ and $k \ge 1$, if $p(m + k + 2) < m + 1$, then $k \le m + 1$ and
 \[
   u_{m+1} + L(m, k-1) \le R(m, k) + 1.
@@ -199,6 +694,7 @@ Applying Lemma~\ref{lem:shift} with $m$ replaced by $m+1$ gives $k \le m+1$ and 
 Because $u$ is strictly increasing (\lean{ConwayGuy.cgU\_strictMono}), at $i = 0$ we have $p(m+2) \le m + 1 - k < m + 2 - k$ and therefore $1 + u_{p(m+2)} \le u_{m+2-k}$. For each $1 \le i \le k - 1$, $p(m+2+i) \le m + 1 - k + i$ yields $u_{p(m+2+i)} \le u_{m+1-k+i}$. Summing termwise completes the proof.
 \end{proof}
 
+\Needspace{6\baselineskip}
 \begin{theorem}[Bias-$k$ interval coverage, after Lunnon {\cite[Theorem~3.9]{Lunnon1988}}]\label{thm:coverage}
 For every $m \ge 0$ and every $0 \le k \le m + 1$,
 \[
@@ -212,7 +708,7 @@ We proceed by induction on $m$. For $m = 0$, $u_0 = 0, u_1 = 1, u_2 = 2, u_3 = 4
 Assume the claim holds at $m$, and let $0 \le k \le m + 2$ and $z \in [L(m+1,k), R(m+1,k)]$.
 
 \smallskip
-\noindent\emph{Case 1: $k = 0$.}
+\noindent\emph{Case 1, $k = 0$.}
 If $z = 0$, then $z \in \mathcal{S}_0(m+1)$. If $z \le -1$, then by \eqref{eq:L-sub} and $R(m,1) = u_{m+1} - 1$,
 \[
   L(m, 1) = u_{m+1} + L(m+1, 0) \le z + u_{m+1} \le u_{m+1} - 1 = R(m, 1),
@@ -220,7 +716,7 @@ If $z = 0$, then $z \in \mathcal{S}_0(m+1)$. If $z \le -1$, then by \eqref{eq:L-
 so $z + u_{m+1} \in \mathcal{S}_1(m)$ by the induction hypothesis, hence $z \in -u_{m+1} + \mathcal{S}_1(m) \subseteq \mathcal{S}_0(m+1)$. If $z \ge 1$, then $L(m+1,0) = -R(m+1,0)$ yields $u_{m+1} - z \in [L(m,1), R(m,1)] \subseteq \mathcal{S}_1(m)$, so $z - u_{m+1} \in \mathcal{S}_{-1}(m)$ and $z \in u_{m+1} + \mathcal{S}_{-1}(m) \subseteq \mathcal{S}_0(m+1)$.
 
 \smallskip
-\noindent\emph{Case 2: $k = j + 1 \ge 1$.}
+\noindent\emph{Case 2, $k = j + 1 \ge 1$.}
 By \eqref{eq:R-add}, $R(m+1, j+1) = u_{m+1} + R(m, j)$.
 \begin{itemize}[leftmargin=1.5em]
   \item If $z \ge u_{m+1} + L(m, j)$, then $z - u_{m+1} \in [L(m, j), R(m, j)] \subseteq \mathcal{S}_j(m)$, so $z \in u_{m+1} + \mathcal{S}_j(m) \subseteq \mathcal{S}_{j+1}(m+1)$.
@@ -231,16 +727,13 @@ By \eqref{eq:R-add}, $R(m+1, j+1) = u_{m+1} + R(m, j)$.
   \end{itemize}
 \end{itemize}
 \end{proof}
-
-\section{Swap Lemma, Forbidden Bands, and the Sharp Dichotomy}
-
-We now connect $\mathcal{S}_k(m)$ to the subset-sum differences of the tail $C_{n-2}$ and prove Theorem~\ref{thm:swap}, Proposition~\ref{prop:bands}, and Theorem~\ref{thm:dichotomy}.
-
+\subsection{The two bands and the dichotomy}
 \begin{proof}[Proof of Theorem~\ref{thm:swap}]
-Write $\Sigma(C)$ for the list of subset sums of $C$. Since $(3d) :: (2d) :: C$ is sum-distinct, $C$ is sum-distinct, and no two sums $u, v \in \Sigma(C)$ can satisfy $u - v = 2d$ (from $(2d)::C$), $u - v = 3d$ (from keeping $2d$ out), or $u - v = d$ (since $u + 2d = v + 3d$). Appending $d$ to $C$ therefore keeps subset sums distinct. Appending $2d$ to $d :: C$ could create a collision only if $(u + \alpha d) - (v + \beta d) = 2d$ for some $u, v \in \Sigma(C)$ and $\alpha, \beta \in \{0, 1\}$, forcing $u - v \in \{d, 2d, 3d\}$—all excluded.
+For a list $C$, take subsets of its positions when forming $\Sigma(C)$. Since $(3d) :: (2d) :: C$ is sum-distinct, $C$ is sum-distinct, and no two sums $u, v \in \Sigma(C)$ can satisfy $u - v = 2d$ (from $(2d)::C$), $u - v = 3d$ (from keeping $2d$ out), or $u - v = d$ (since $u + 2d = v + 3d$). Appending $d$ to $C$ therefore keeps subset sums distinct. Appending $2d$ to $d :: C$ could create a collision only if $(u + \alpha d) - (v + \beta d) = 2d$ for some $u, v \in \Sigma(C)$ and $\alpha, \beta \in \{0, 1\}$, forcing $u - v \in \{d, 2d, 3d\}$---all excluded.
 \end{proof}
 
-\begin{lemma}[Signed tail bridge; \lean{ConwayGuy.reachable\_to\_sum\_diff}]\label{lem:bridge}
+\Needspace{6\baselineskip}
+\begin{lemma}[Signed tail bridge]\label{lem:bridge}
 For any $n \ge 3$, $k \in \Z$, and $z \in \mathcal{S}_k(n - 3)$, there exist subset sums $s, t \in \Sigma(C_{n-2})$ such that
 \[
   s - t = k\,u_n - z.
@@ -254,8 +747,8 @@ Write $z = \sum_{j=0}^{n-3} \varepsilon_j u_j$ with $\varepsilon_j \in \{-1, 0, 
 \begin{proof}[Proof of Proposition~\ref{prop:bands}]
 Set $m = n - 3 \ge 2$.
 \begin{itemize}[leftmargin=1.5em]
-  \item \emph{Band 1:} Note that $R(n-3, 0) = u_{n-1} - u_{n-2} - 1 = a_1(n) - a_0(n) - 1$ and $L(n-3, 0) = -R(n-3, 0)$. For any $1 \le d < a_1(n) - a_0(n)$, we have $-d \in [L(n-3, 0), R(n-3, 0)] \subseteq \mathcal{S}_0(n-3)$ by Theorem~\ref{thm:coverage}. Lemma~\ref{lem:bridge} with $k = 0$ yields $s, t \in \Sigma(C_{n-2})$ with $s - t = d$.
-  \item \emph{Band 2:} Compute $R(n-3, 1) = u_{n-2} - 1 = u_n - (a_1(n) + 1)$ and
+  \item \emph{Band 1.} Note that $R(n-3, 0) = u_{n-1} - u_{n-2} - 1 = a_1(n) - a_0(n) - 1$ and $L(n-3, 0) = -R(n-3, 0)$. For any $1 \le d < a_1(n) - a_0(n)$, we have $-d \in [L(n-3, 0), R(n-3, 0)] \subseteq \mathcal{S}_0(n-3)$ by Theorem~\ref{thm:coverage}. Lemma~\ref{lem:bridge} with $k = 0$ yields $s, t \in \Sigma(C_{n-2})$ with $s - t = d$.
+  \item \emph{Band 2.} Compute $R(n-3, 1) = u_{n-2} - 1 = u_n - (a_1(n) + 1)$ and
   \[
     L(n-3, 1) = 1 + u_{n-2} + u_{n-1} - u_n = u_n - \bigl(a_0(n) + a_1(n) - 1\bigr).
   \]
@@ -263,7 +756,8 @@ Set $m = n - 3 \ge 2$.
 \end{itemize}
 \end{proof}
 
-\begin{lemma}[Step identity; \lean{ConwayGuy.step\_identity}]\label{lem:step-id}
+\Needspace{6\baselineskip}
+\begin{lemma}[Step identity]\label{lem:step-id}
 For every $n \ge 3$,
 \[
   3\bigl(a_1(n) - a_0(n)\bigr) - a_1(n) = u_{p(n)} - u_{p(n-1)} \ge 0,
@@ -282,22 +776,23 @@ Since $p(n-1) \le p(n)$ and $u$ is strictly increasing, the difference is nonneg
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:dichotomy}]
-Because $x, y \notin C_{n-2}$ and $0 < x < y$, the $n$-element set $C_{n-2} \cup \{x, y\}$ is represented without duplicates by the list $y :: x :: C_{n-2}$. Since its subset sums are distinct, none of $x$, $y$, $y - x$, or $x + y$ can belong to $D(C_{n-2})$. By Proposition~\ref{prop:bands}:
+Because $x, y \notin C_{n-2}$ and $0 < x < y$, the $n$-element set $C_{n-2} \cup \{x, y\}$ is represented without duplicates by the list $y :: x :: C_{n-2}$. Since its subset sums are distinct, none of $x$, $y$, $y - x$, or $x + y$ can belong to $D(C_{n-2})$. Proposition~\ref{prop:bands} gives three constraints.
 \begin{itemize}[leftmargin=1.5em]
-  \item $x, y - x \notin [1, a_1(n) - a_0(n) - 1]$ forces $x \ge a_1(n) - a_0(n)$ and $y - x \ge a_1(n) - a_0(n)$;
-  \item $y < a_0(n) + a_1(n)$ and $y \notin [a_1(n)+1, a_0(n)+a_1(n)-1]$ force $y \le a_1(n)$;
+  \item $x, y - x \notin [1, a_1(n) - a_0(n) - 1]$ forces $x \ge a_1(n) - a_0(n)$ and $y - x \ge a_1(n) - a_0(n)$.
+  \item $y < a_0(n) + a_1(n)$ and $y \notin [a_1(n)+1, a_0(n)+a_1(n)-1]$ force $y \le a_1(n)$.
   \item $x + y \notin [a_1(n) + 1, a_0(n) + a_1(n) - 1]$.
 \end{itemize}
 Combining $y \le a_1(n)$ with $y - x \ge a_1(n) - a_0(n)$ yields
 \[
   x + y = 2y - (y - x) \le 2a_1(n) - \bigl(a_1(n) - a_0(n)\bigr) = a_0(n) + a_1(n).
 \]
-Since $(a_1(n), a_0(n)+a_1(n))$ is forbidden for $x + y$, exactly two cases remain:
+Since $(a_1(n), a_0(n)+a_1(n))$ is forbidden for $x + y$, there are two cases.
 \begin{enumerate}[label=\textup{(\alph*)}]
   \item $x + y = a_0(n) + a_1(n)$. Together with $y \le a_1(n)$ and $y - x \ge a_1(n) - a_0(n)$, this forces $2y \ge 2a_1(n)$, hence $y = a_1(n)$ and $x = a_0(n)$.
-  \item $x + y \le a_1(n)$. On the other hand, $x + y = 2x + (y - x) \ge 3(a_1(n) - a_0(n))$. By Lemma~\ref{lem:step-id}, $3(a_1(n) - a_0(n)) \ge a_1(n)$ with equality iff $p(n) = p(n-1)$. Thus $p(n) = p(n-1)$, and equality holds throughout: $x = a_1(n) - a_0(n)$ and $y = 2x = a_0(n)$.
+  \item $x + y \le a_1(n)$. On the other hand, $x + y = 2x + (y - x) \ge 3(a_1(n) - a_0(n))$. By Lemma~\ref{lem:step-id}, $3(a_1(n) - a_0(n)) \ge a_1(n)$ with equality iff $p(n) = p(n-1)$. Thus $p(n) = p(n-1)$, and equality holds throughout. Hence $x = a_1(n) - a_0(n)$ and $y = 2x = a_0(n)$.
 \end{enumerate}
 Finally, when $p(n) = p(n-1)$, Lemma~\ref{lem:step-id} gives $a_0(n) = 2d$ and $a_1(n) = 3d$ for $d := a_1(n) - a_0(n)$, so Theorem~\ref{thm:swap} directly guarantees that $y :: x :: C_{n-2}$ with $(x, y) = (d, 2d)$ has distinct subset sums (hence defines an $n$-element sum-distinct set) whenever $S_n = C_{n-2} \cup \{2d, 3d\}$ is sum-distinct.
+Bohman's theorem supplies this hypothesis for all $n$.
 \end{proof}
 
 Table~\ref{tab:cg-dims} lists the parameters of Theorem~\ref{thm:dichotomy} for $5 \le n \le 17$. Notice that the transition points $n = 5, 8, 12, 17$ are precisely where $u_{p(n)} - u_{p(n-1)} = 0$ and the same-height twin exists.
@@ -328,9 +823,35 @@ $17^\ast$ & 34301 & 16996 & 25494 & 42490 &   0 & $(16996,25494)$ and twin $(849
 \end{tabular}
 \end{table}
 
-\section{Cross-Chamber Two-Replacement Classification for \texorpdfstring{$S_{11}$}{S11}}
+\section{Finite classifications across retained cores}\label{sec:finite}
 
-Theorem~\ref{thm:dichotomy} resolves the single core $C_9 = S_{11} \setminus \{285, 433\}$ up to $717$. To classify \emph{all} sum-distinct $11$-element sets sharing at least $9$ elements with $S_{11}$ up to maximum $718$, we must handle all $\binom{11}{2} = 55$ nine-element cores $C_{a,b} = (S_{11}.\mathrm{erase}\,a).\mathrm{erase}\,b$ ($a < b$ in $S_{11}$), and both prove absence of solutions in $\le 717$ and certify the exact $15$-element family at $718$.
+At $n=11$ we have $B_{11}=718$, $p(11)=6\ne5=p(10)$ and
+\[
+ S_{11}=\{285,433,510,550,570,581,587,590,592,593,594\}.
+\]
+Theorem~\ref{thm:dichotomy} treats the core obtained by deleting $285,433$. We now allow all $\binom{11}{2}=55$ choices of the deleted pair.
+
+\begin{definition}[Two-replacement neighborhood]
+We write \lean{TwoReplacements l} for a list $l$ of natural numbers if there exist $a, b \in S_{11}$ with $a < b$ and $x, y \in \N$ with $0 < x < y$ such that $l$ is a permutation of $y :: x :: ((S_{11}.\mathrm{erase}\,a).\mathrm{erase}\,b)$.
+\end{definition}
+
+Note that reinserting one or both deleted elements is permitted, so \lean{TwoReplacements} covers every $11$-element set retaining at least $9$ elements of $S_{11}$, in any order and with unbounded replacement values.
+
+\Needspace{6\baselineskip}
+\begin{theorem}[Complete $n = 11$ two-replacement classification]\label{thm:class718}
+Let
+\[
+  P := \{285, 287, 288, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 302\},
+\]
+and for $t \in P$ define $F(t) := \{t, 510, 550, 570, 581, 587, 590, 592, 593, 594, 718\}$. For every list $l$ of natural numbers the following statements hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $l$ satisfies \lean{TwoReplacements l}, $\max(l) \le 718$, and $(\mathrm{sums}\; l).\mathrm{Nodup}$ if and only if $l$ is a permutation of $S_{11}$ or of $F(t)$ for some $t \in P$.
+  \item The $15$ lists $F(t)$ ($t \in P$) are pairwise non-permutable and none is a permutation of $S_{11}$.
+  \item In particular, no sum-distinct $l$ in \lean{TwoReplacements} satisfies $\max(l) \le 717$ unless $l$ is a permutation of $S_{11}$, and none satisfies $\max(l) \le 593$.
+\end{enumerate}
+\end{theorem}
+
+The witness $F(285)$ changes the ordering of the subset sums. Sorting elements increasingly as $b_1 < \dots < b_{11}$, we have $b_2 + b_{11} = 510 + 718 = 1228 > 1120 = 550 + 570 = b_3 + b_4$, whereas in $S_{11}$ we have $433 + 594 = 1027 < 1060 = 510 + 550$.
 
 \subsection*{Soundness and completeness of the signed-difference bitmask}
 For any list $t$ of natural numbers, define the natural-number bitmask \lean{differences t} recursively by $\mathrm{differences}([]) = 1$ and
@@ -343,10 +864,10 @@ and set $\mathrm{forbidden}(t) := \mathrm{differences}(t) \gg \sum t$.
 For any list $t$ of natural numbers and any $i \in \N$, bit $i$ of $\mathrm{differences}(t)$ is set if and only if there exist $u, v \in \Sigma(t)$ with $i + v = (\sum t) + u$. Consequently, bit $d$ of $\mathrm{forbidden}(t)$ is set if and only if $d \in D(t)$ ($u = v + d$ for some $u, v \in \Sigma(t)$).
 \end{proposition}
 
-Two immediate consequences supply both negative and positive kernel certificates without relying on external Python output:
+Two consequences give certificates for exclusion and realization.
 \begin{enumerate}[label=\textup{(\arabic*)}]
-  \item \emph{Necessary four-test criterion} (\lean{Lower.fourTests}): if $x < y$ and $y :: x :: t$ is sum-distinct, then $\mathrm{forbidden}(t)$ has bit $0$ at each of $x$, $y$, $y - x$, and $x + y$.
-  \item \emph{Sufficient sequential certificate} (\lean{Class718.works\_sound}): defining $\mathrm{works}([]) = \mathrm{true}$ and $\mathrm{works}(a::t) = \neg(\mathrm{forbidden}(t).\mathrm{testBit}\,a) \land \mathrm{works}(t)$, we prove $\mathrm{works}(l) = \mathrm{true} \implies (\mathrm{sums}\; l).\mathrm{Nodup}$.
+  \item \emph{Necessary four-test criterion} (\lean{Lower.fourTests}). If $x < y$ and $y :: x :: t$ is sum-distinct, then $\mathrm{forbidden}(t)$ has bit $0$ at each of $x$, $y$, $y - x$, and $x + y$.
+  \item \emph{Sufficient sequential certificate} (\lean{Class718.works\_sound}). Defining $\mathrm{works}([]) = \mathrm{true}$ and $\mathrm{works}(a::t) = \neg(\mathrm{forbidden}(t).\mathrm{testBit}\,a) \land \mathrm{works}(t)$, we prove $\mathrm{works}(l) = \mathrm{true} \implies (\mathrm{sums}\; l).\mathrm{Nodup}$.
 \end{enumerate}
 
 \subsection*{Kernel reflection across the \texorpdfstring{$55$}{55} cores}
@@ -354,37 +875,42 @@ For each fixed core $C_{a,b}$ with mask $m = \mathrm{forbidden}(C_{a,b})$ and ea
 \[
   \mathrm{covered}(m, a, b, x) := (2^{x+1} - 1) \mathbin{|||} m \mathbin{|||} (m \ll x) \mathbin{|||} (m \gg x) \mathbin{|||} \bigl(\text{if } x = a \text{ then } 2^b \text{ else } 0\bigr)
 \]
-encodes simultaneously every $y \in [0, 717]$ that is either $\le x$, blocked by one of $y, y-x, x+y \in D(C_{a,b})$, or equal to the original pair $(a, b)$. Checking $\bigl((2^{718} - 1) \mathbin{\&} \mathrm{covered}(m,a,b,x)\bigr) = 2^{718} - 1$ for all $x < 718$ inside Lean's kernel via \lean{decide}—partitioned into $11$ blocks by $a \in S_{11}$—proves \lean{Lower.core717}, from which permutation invariance of subset sums (\lean{Lower.sums\_perm}) yields \lean{Lower.unique717} and \lean{Lower.exclude593}.
+encodes simultaneously every $y \in [0, 717]$ that is either $\le x$, blocked by one of $y, y-x, x+y \in D(C_{a,b})$, or equal to the original pair $(a, b)$. Checking $\bigl((2^{718} - 1) \mathbin{\&} \mathrm{covered}(m,a,b,x)\bigr) = 2^{718} - 1$ for all $x < 718$ inside Lean's kernel via \lean{decide}---partitioned into $11$ blocks by $a \in S_{11}$---proves \lean{Lower.core717}, from which permutation invariance of subset sums (\lean{Lower.sums\_perm}) yields \lean{Lower.unique717} and \lean{Lower.exclude593}.
 
-At height $y = 718$, the row predicate \lean{Class718.row a b x} checks that for every $a < b$ in $S_{11}$ and every $x < 718$, either one of the four forbidden-bit tests $x, 718, 718 - x, x + 718$ triggers, or $718 :: x :: C_{a,b}$ is a permutation of $F(t)$ for some $t \in P$. Evaluating all $55 \times 718$ rows by \lean{decide} proves exhaustiveness (\lean{Class718.exhaustive}); evaluating \lean{works (family t)} for all $15$ parameters $t \in P$ proves realization (\lean{Class718.realized}). Combining \lean{Lower.unique717} with \lean{Class718.classification} gives the complete characterization \lean{Class718.complete718}. Finally, summing elements shows $F(s) \sim_{\mathrm{Perm}} F(t) \implies s = t$ (\lean{Class718.distinctClasses}), $718 \notin S_{11}$ gives \lean{Class718.notSeed}, and \lean{Class718.fifteen} confirms $|P| = 15$ with no duplicates.
+At height $y = 718$, the row predicate \lean{Class718.row a b x} checks that for every $a < b$ in $S_{11}$ and every $x < 718$, either one of the four forbidden-bit tests $x, 718, 718 - x, x + 718$ triggers, or $718 :: x :: C_{a,b}$ is a permutation of $F(t)$ for some $t \in P$. Evaluating all $55 \times 718$ rows by \lean{decide} proves exhaustiveness (\lean{Class718.exhaustive}). Evaluating \lean{works (family t)} for all $15$ parameters $t \in P$ proves realization (\lean{Class718.realized}). Combining \lean{Lower.unique717} with \lean{Class718.classification} gives the complete characterization \lean{Class718.complete718}. Finally, summing elements shows $F(s) \sim_{\mathrm{Perm}} F(t) \implies s = t$ (\lean{Class718.distinctClasses}), $718 \notin S_{11}$ gives \lean{Class718.notSeed}, and \lean{Class718.fifteen} confirms $|P| = 15$ with no duplicates.
 
 \begin{remark}[{Why exactly $t \in [285, 302] \setminus \{286, 289, 301\}$?}]
-For $C_9$ at $y = 718$ (the isolated hole immediately above Band~2 $[434, 717]$), the four-test criterion $x, 718 - x, 718 + x \notin D(C_9)$ restricts $x \in [1, 717]$ in three pieces:
+For $C_9$ at $y = 718$ (the isolated hole immediately above Band~2 $[434, 717]$), the four-test criterion $x, 718 - x, 718 + x \notin D(C_9)$ restricts $x \in [1, 717]$ as follows.
 \begin{itemize}[leftmargin=1.5em]
-  \item $718 - x \notin [434, 717]$ (Band~2) forces $x \ge 285$;
-  \item for $303 \le x \le 569$, $x + 718$ falls in the contiguous forbidden block $[1021, 1287] \subseteq D(C_9)$;
+  \item $718 - x \notin [434, 717]$ (Band~2) forces $x \ge 285$.
+  \item for $303 \le x \le 569$, $x + 718$ falls in the contiguous forbidden block $[1021, 1287] \subseteq D(C_9)$.
   \item for $570 \le x \le 717$ (where $x + 718$ exits $[1021, 1287]$, e.g.\ $583 + 718 = 1301 \notin D(C_9)$), $x$ itself lies in Band~2 $[434, 717] \subseteq D(C_9)$.
 \end{itemize}
 Together these force $x \in [285, 302]$. Inside $[285, 302]$, the three values $t \in \{286, 289, 301\}$ fail because $718 - 286 = 432$, $718 - 289 = 429$, and $718 + 301 = 1019$ belong to $D(C_9)$, leaving precisely the $15$ parameters in $P$. (The formal classification in Theorem~\ref{thm:class718} checks all four tests directly inside Lean's kernel and does not depend on this remark.)
 \end{remark}
 
-\section{Other retained cores and the two-replacement question}
+\subsection{Three and four deletions}
+For all 165 eight-element cores, the two independent tests in \lean{probe3.py}, direct subset-sum bitsets and signed-difference masks, give the following finite check.
 
-To assess whether loosening from two to three replacements breaks the $718$ barrier for $S_{11}$, we wrote a standalone deterministic script \lean{probe3.py} running two independent algorithms (direct bitset subset-sum extension vs.\ signed-difference masks) across all $\binom{11}{8} = 165$ eight-element cores up to cap $718$ (CPU runtime $16.8\,\mathrm{s}$ on a single core; both algorithms agree on every core).
-
-The result is unexpectedly rigid: even under three replacements, \emph{no} non-seed sum-distinct set exists with maximum $\le 717$, and the exact minimum non-seed height remains $718$. At height $718$, there are exactly $18$ non-seed sets: the $15$ sets of Theorem~\ref{thm:class718} plus three overlap-$8$ sets:
+\begin{observation}\label{obs:three}
+Among non-seed sum-distinct sets of eleven positive integers retaining at least eight elements, none has maximum below $718$. At $718$ there are the fifteen sets of Theorem~\ref{thm:class718} and three with exact overlap eight.
+\end{observation}
+For the three additional sets the deletions and insertions are
 \begin{align*}
   &\text{drop } \{285, 570, 581\} \longrightarrow \text{add } \{148, 296, 718\}, \\
   &\text{drop } \{285, 433, 570\} \longrightarrow \text{add } \{148, 296, 718\}, \\
   &\text{drop } \{285, 570, 581\} \longrightarrow \text{add } \{296, 444, 718\}.
 \end{align*}
-All three retain the top five elements $\{587, 590, 592, 593, 594\}$ and inject multiples of $148 = a_1(11) - a_0(11) = a_0(10)$ alongside $718$.
+The three sets retain the top five elements $\{587, 590, 592, 593, 594\}$ and add multiples of $148 = a_1(11) - a_0(11) = a_0(10)$ alongside $718$.
 
 \subsection*{Exact overlap seven}
+\Needspace{6\baselineskip}
 \begin{theorem}\label{thm:seven}
-Let $A$ consist of eleven distinct positive integers. The following conditions together are equivalent to membership in the pair of sets displayed below:
-$A$ is sum-distinct, $\max A=718$, and $|A\cap S_{11}|=7$.
-Put $H=\{148,296,581,587,590,592,593,594,718\}$. The two sets are
+Let $A$ consist of eleven distinct positive integers and put
+\[
+ H=\{148,296,581,587,590,592,593,594,718\}.
+\]
+Then $A$ is sum-distinct with $\max A=718$ and $|A\cap S_{11}|=7$ if and only if it is one of
 \[
  H\cup\{510,698\},\qquad H\cup\{550,658\}.
 \]
@@ -396,8 +922,9 @@ Only $592$ of these three is in the seed. Thus six more seed entries can be chos
 \end{proof}
 
 \subsection*{Answer to version 1, Section 5(1)}
-Version 1 asked whether the least non-seed height under at most two replacements always equals $a_0(n)+a_1(n)$ at non-transition dimensions $n\ge7$. Henry Chan Jung \cite{Jung} answered this question negatively. The example, extremal search, offset family and laws below are due to Jung. We give Lean certificates for the following statements.
+Version 1 asked whether the least non-seed height under at most two replacements always equals $a_0(n)+a_1(n)$ at non-transition dimensions $n\ge7$. Henry Chan Jung \cite{Jung} answered this question negatively. Jung's example and exhaustive search give the following local minimum. The Lean proof allows the two inserted entries to have arbitrary total.
 
+\Needspace{6\baselineskip}
 \begin{theorem}[Jung]\label{thm:jung}
 Among sum-distinct sets $A$ of thirteen positive integers with $A\ne S_{13}$ and $|A\cap S_{13}|\ge11$, the least $\max A$ is $2567$.
 \end{theorem}
@@ -405,85 +932,267 @@ Among sum-distinct sets $A$ of thirteen positive integers with $A\ne S_{13}$ and
 Jung removes $2282,2284$ and inserts $1999,2567$. The $8192$ subset sums are distinct, and $2567<2810=a_0(13)+a_1(13)$. For the lower bound take any eleven retained entries $C$. For $0<x<y\le2566$ the four numbers $x,y,y-x,x+y$ must avoid the differences of subset sums of $C$. Across the 78 choices of $C$, the certified masks leave only reconstructions of the seed (\lean{JungMinimum.unique2566}). This includes a single replacement, since one of the two free entries may restore a seed entry. Together with the example this gives \lean{JungMinimum.minimum2567}. Equal pair totals make the sum test automatic for the example, but the lower bound uses all four tests.
 \end{proof}
 
-\subsection*{Jung's offsets}
-For $m\ge1$ put $K_m=\binom{m+4}{2}$, $\delta_m=u_{K_m}-24$ and $E_m=K_m+3$. Omit indices $0,2$ from $(u_n-u_i)_{0\le i<n}$ and insert $x=u_n-\delta_m$, $y=u_n-2+\delta_m$ in the entry range. For $n\ge3$ the numerical comparison
-\[
- y<a_0(n)+a_1(n)\quad\Longleftrightarrow\quad n\ge E_m
-\]
-follows by comparing $u_n-u_{n-1}-u_{n-2}$ with $\delta_m-2$ at the adjacent indices $E_m-1,E_m$ and using monotonicity (\lean{JungEntry.entry\_iff}). This tests height alone.
+\section{Formal statements and reproduction}\label{sec:formal}
+The supplement \cite{Repo} provides two Lean~4.19.0 replays with fresh project builds. Their import graphs overlap.
 
-Set $N_1=20$ and $N_m=K_{m+1}+4$ for $m\ge2$. For every $n\ge N_m$ the resulting list has a collision \cite[Section~3]{Jung}. To describe the formal induction, put $r=p(n+1)$ in the recurrence $u_{n+1}=2u_n-u_r$. The initialized signed coefficients $f_i\in\{-1,0,1\}$ omit $0,2$, sum to one and satisfy
-\[
- \sum_{i<n}f_i u_i-u_n=y-x=2\delta_m-2.
-\]
-Thus the corresponding signed sum of retained entries equals $x-y$. Subtracting one at $r$ and appending one preserves the coefficient sum and changes the left side by $2u_n-u_r-u_{n+1}=0$. The pivot and tail conditions ensure that the coefficients remain admissible. The lemma \lean{next\_witness} propagates these structured witnesses, and \lean{all\_starts} supplies the initial ones for \lean{JungPersistence.persistent\_collision}. This argument gives no converse for arbitrary collisions. The next result closes this gap for three offsets.
+\begin{itemize}[leftmargin=1.5em]
+\item The \lean{windows} directory contains 140 proof modules, including their local dependencies. The declaration \lean{CGGap.windows} gives Theorem~\ref{thm:windows}, \lean{all\_dimensions} gives coverage with exact overlap and fixed total, and \lean{only\_gap} and \lean{collision\_cases} give Proposition~\ref{prop:singles}. The declarations \lean{first\_statistics}, \lean{class\_profile} and \lean{class\_iff} give the counts and support in Theorem~\ref{thm:first-counts}. An additional file, \lean{LumenSelector.lean}, proves \lean{selectOffset\_valid} and \lean{selectOffset\_opt} for Corollary~\ref{cor:cover}. Its definition uses \lean{Classical.choose} and is noncomputable.
+\item The earlier \lean{anc} replay checks 457 project modules against a pinned source inventory. They include the formalization of Bohman's theorem, the fixed-tail and finite results, the entry and persistence proofs and the separate certificates for indices $6,7,8$. The latter three windows are now instances of Theorem~\ref{thm:windows}. The guide equivalence and the passage from row positions to subsets in \lean{RoundedGuide.lean} and \lean{PaperSets.lean} give \lean{BohmanAudit.Paper.triangular\_twin}. The numerical check in Observation~\ref{obs:three} is reported separately.
+\end{itemize}
 
-\begin{theorem}[Exact windows for offsets six through eight]\label{thm:offset-windows}
-For $m\in\{6,7,8\}$ the construction is below the height bound and has distinct subset sums precisely on the following intervals of integer dimensions:
-\[
- m=6:\ [48,58],\qquad m=7:\ [58,69],\qquad m=8:\ [69,81].
-\]
-Starting from the height-entry dimension $E_m$, the first collision occurs at $N_m=59,70,82$, respectively, and collisions persist thereafter. No assertion about collisions below $E_m$ is needed.
-\end{theorem}
-\begin{proof}
-The height condition follows from the entry law, and dimensions at or beyond the right endpoints plus one are excluded by the persistence law. For the remaining dimensions, let $C$ be the retained core. The original row is sum-distinct by Bohman's theorem; the new pair has the same total as the deleted pair. Thus the pair-sum test is automatic. It remains to show that $x$, $y$, and $y-x$ are absent from $D(C)$. For each relevant signed coefficient sum $b$, membership at target $t$ would require a signed sum of the retained $u_i$ equal to $bu_n-t$. Prefix certificates rule out these sums by branching on the last coefficient and checking the resulting prefix bounds; the generator only produces proof terms, and Lean checks the exclusions. The entry points are \lean{Sixth.valid\_iff}, \lean{Seventh.valid\_iff}, and \lean{Eighth.valid\_iff}; \lean{Eighth.close\_offset} states the reusable assembly step.
-\end{proof}
-For general $m\ge9$, the absence of earlier collisions in $[E_m,N_m)$ remains unresolved here.
+The new replay checks 572 printed axiom reports and three additional reports for the selector. The only axioms allowed are \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. As an independent finite check, the script compares all 7,042 signed words exported by Lean for $1\le m\le8$ with a Python generator. It tests the two equalities of \eqref{eq:word-target}, the omitted indices and uniqueness. The universal proofs do not require this comparison.
 
-
-
-
-
-
-\section{Formal Verification Architecture and Reproducibility}
-
-The repository \cite{Repo} pins Lean~4.19.0. Tag \lean{v1.0.2} records the original manuscript and proofs. The table below describes that audit. Commit \lean{dc02a5c} adds the Bohman proof, \lean{e6ee9c1} covers the minimum and entry comparison, and \lean{f94feb5} adds persistence. The supplementary files \lean{RoundedGuide.lean}, \lean{PaperSets.lean} and \lean{SevenTwoSolutions.lean} complete the row interface and the exact-seven classification. The source archive includes these three files and the offset-window certificates in \texttt{anc/}, together with a source-hash manifest and a replay script for use with commit \lean{f94feb5}. The replay rebuilds the proof modules in a fresh directory, using cached dependency objects only. The extended audit checks the printed axiom dependencies, including the exact-window declarations and the reusable assembly lemma, against the same standard axiom list.
-
-
-
-
-
-
-
-
+\subsection*{Version history and acknowledgments}
+The fixed-tail dichotomy and the fifteen classes at $n=11$ appeared in the first version \cite{ShenV1}. The V2 author draft added the unconditional seed interface, exact overlap seven, and formalizations of Jung's answer and his entry and persistence laws. This revision replaces the remaining finite list of post-entry checks by the two uniform windows and counts the first collisions. We thank Henry Chan Jung for his construction, his computations for the first five offsets and the minimum at $n=13$, and his entry and persistent-collision arguments, including the initial signed witness \cite{Jung}.
 
 \subsection*{AI assistance disclosure}
-AI coding and reasoning assistants (OpenAI Codex and Google Antigravity) were used to assist with exploratory Python search scripts, proof structuring, Lean~4 formalization, and LaTeX manuscript editing. The revisions also used OpenAI Codex and ChatGPT for proof integration, certificate generation, attribution checks and manuscript preparation. Lean checks the formal statements. The author is responsible for their interpretation, attribution and the final text.
+OpenAI Codex, ChatGPT and Google Antigravity assisted with searches, proof design, Lean formalization, certificates, attribution checks and editing. The author is responsible for the proofs, their interpretation and the final text.
 
-\begin{table}[ht]
-\centering
-\caption{Main Lean~4 declarations verified in \lean{Audit.lean} and their exact axiom footprints (P = \lean{propext}, C = \lean{Classical.choice}, Q = \lean{Quot.sound}).}
-\label{tab:axioms}
-\small
-\begin{tabular}{@{}llll@{}}
-\toprule
-File & Declaration & Role & Axioms \\
-\midrule
-\lean{ConwayGuy.lean} & \lean{ConwayGuy.swap\_3d\_to\_d} & Theorem~\ref{thm:swap} & P, Q \\
-\lean{ConwayGuy.lean} & \lean{ConwayGuy.cg\_coverage} & Theorem~\ref{thm:coverage} & P, C, Q \\
-\lean{ConwayGuy.lean} & \lean{ConwayGuy.band1\_forbidden}, \lean{band2\_forbidden} & Proposition~\ref{prop:bands} & P, C, Q \\
-\lean{ConwayGuy.lean} & \lean{ConwayGuy.tail\_rigidity\_dichotomy} & Theorem~\ref{thm:dichotomy} & P, C, Q \\
-\lean{ConwayGuy.lean} & \lean{ConwayGuy.tail\_unique\_non\_step} & Theorem~\ref{thm:dichotomy}(i) & P, C, Q \\
-\lean{ConwayGuy.lean} & \lean{ConwayGuy.tail\_twin\_exists} & Theorem~\ref{thm:dichotomy}(ii) & P, Q \\
-\lean{ConwayGuy.lean} & \lean{ConwayGuy.cg\_n11\_params}, \lean{cg\_n12\_step} & $n=11, 12$ sanity & P, Q \\
-\lean{Lower.lean}     & \lean{Lower.core717}, \lean{unique717}, \lean{exclude593} & Theorem~\ref{thm:class718}(iii) & P, C, Q \\
-\lean{Class718.lean}  & \lean{Class718.classification}, \lean{complete718}, \lean{realized} & Theorem~\ref{thm:class718}(i) & P, C, Q \\
-\lean{Class718.lean}  & \lean{Class718.fifteen} & $|P| = 15$, nodup & none \\
-\lean{Class718.lean}  & \lean{Class718.distinctClasses} & pairwise distinct & P \\
-\lean{Class718.lean}  & \lean{Class718.notSeed} & $F(t) \not\sim S_{11}$ & P, Q \\
-\lean{Overlap.lean}   & \lean{Overlap.witness718} & direct $t=285$ cert. & P \\
-\lean{Lab.lean}       & \lean{knownGood}, \lean{knownCollision} & baseline controls & none \\
-\bottomrule
-\end{tabular}
-\end{table}
+\appendix
 
+\section{Finite checks for the descent}\label{app:descent}
+
+Here are reproducible integer checks for the boundary cases of
+Section~\ref{sec:descent}. All use the recurrence \eqref{eq:cg-rec}.
+
+\subsection{Short signed rows}
+Let $F(q,w,b)$ test whether a signed row on $I_q$ has weight $w$ and
+coefficient sum $b$. Reject whenever $|w|>P(q)$ or $|b|>q-2$.
+For $q=3$ accept exactly when $w=b$. Otherwise use
+\[
+ F(q,w,b)=\bigvee_{\epsilon=-1}^1
+ F(q-1,w-\epsilon u_{q-1},b-\epsilon).
+\]
+This partitions the rows by the last coefficient. The following tests
+all return false.
+
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item For an ordinary path of length $8\le t<19$, we have
+$|v_t|u_t\le50+P(t)<2u_t$ by \eqref{eq:descent-growth}.
+Use $v_t$ as the last signed coefficient and pad with zeros.
+Test $F(19,W,B)$ for the seven pairs in $\mathcal A$ with $W>0$,
+using reflection for $W<0$.
+\item For the staircase at $15$ with $v_{21}=0$, let
+$\epsilon_{15}\in[-3,1]$ and $\epsilon_{16},\ldots,\epsilon_{20}\in[-2,1]$
+range over integers satisfying \eqref{eq:linked} at $h=15$.
+For each of the $2430$ choices and $(W,B)\in\mathcal R$ test
+$F(15,W-\sum_{i=15}^{20}\epsilon_i u_i,B-\sum_{i=15}^{20}\epsilon_i)$.
+\item For $(K,N_m)=(10,20),(15,25)$ take $K\le n<N_m$.
+Undo the correction at $K$ in \eqref{eq:virtual}. The three resulting
+pairs in the order $x,y,-G$ are
+\[
+ (w,b)=(u_K-24,1),\quad (u_K-26,-1),\quad (2u_K-50,0).
+\]
+For every integer $z$ with $|w-zu_n|\le P(n)$ test
+$F(n,w-zu_n,b-z)$. These ranges include the possible endpoint $2$.
+The numbers of calls before recursion are $(26,26,25)$ for $K=10$
+and $(25,25,25)$ for $K=15$.
+\end{enumerate}
+
+\subsection{The first twelve steps}
+For Lemma~\ref{lem:anchor}(b) write $a,b,\ldots,m$ for
+$\rho_1,\ldots,\rho_{13}$. Then $(a,B)\in\mathcal A$ with $B=a-b-c$.
+Subtracting adjacent equations in \eqref{eq:descent-rho} and using
+$\Delta_2=0$ yields
+\[
+\begin{aligned}
+ c&=a-B-b, & f&=2c-b,\\
+ e&=2b-a+\Delta_1-d, & h&=2d-c+\Delta_3-g,\\
+ i&=2e-d+\Delta_4, & j&=2f-e+\Delta_5,\\
+ l&=2g-f+\Delta_6-k, & m&=2h-g+\Delta_7 .
+\end{aligned}
+\]
+The remaining five steps, using $\rho_{14},\ldots,\rho_{19}\ge1$, imply
+\[
+ h\le2i,\quad i\le2j,\quad j+1\le2k,\quad k\le2l,\quad l\le2m .
+\]
+The extra unit in the middle inequality comes from $\rho_{16}+\rho_{17}$.
+
+The following instructions reproduce the elimination using just integer
+arithmetic. For each of the $14$ choices of $(a,B)$ and the $3^6$ choices
+of steps in the display, substitute into the five inequalities. Eliminate
+$k,g,d$ in this order. At each stage divide each nonconstant left side
+of $A x\le b_0$ by the gcd of its variable coefficients, dividing
+$b_0$ by the same gcd and rounding down. Discard true constant rows
+and reject a false one. Keep rows independent of the variable $y$ being
+eliminated. For each pair $s y+D\le0$ and $-t y+F\le0$ with $s,t>0$,
+retain $tD+sF\le0$. These are necessary conditions. Enumerate the integers
+in the resulting interval for $b$, then restore $d,g,k$ in order,
+intersecting the integer lower and upper bounds in the saved rows at each
+stage. Only $(a,B)=(-26,-2)$ permits any $b$. Counting step choices
+separately, the numbers of partial assignments after restoring
+$b,d,g,k$ are respectively $20,20,0,0$. This proves the impossibility
+claimed in Lemma~\ref{lem:anchor}(b).
+
+\clearpage
+\section{The triangular suffix lemma}\label{sec:triangular-suffix}
+
+We prove the remaining assertions of Lemma~\ref{lem:word-recursion}.
+We use $P$, $E$, $d_i$, $g$ and the elimination of
+Lemma~\ref{lem:anchor}. In particular $E(q)=P(q)-u_q$.
+
+\subsection*{The first bias and the outer block}
+By \eqref{eq:word-target}, $|\beta u_n+G|\le P(n)$.
+Since $P(n)<5u_n/4$ and $G<2u_{K_m}<3u_n/4$, we have
+$|\beta|\le1$. If $\beta=0$, deleting $f_{n-1}$ gives the same gap
+equation at $n-1$ with bias $-f_{n-1}$, contradicting minimality.
+
+Suppose $\beta=-1$. For $m=1$ the digits $1+f_i$ on $I_{20}$
+would have targets $(5594,17)$, for which the subtraction test in
+Section~\ref{sec:first-counts} gives the empty list.
+For $m\ge2$ put $r=m+3$, $H=T_{r-1}$, $K=T_r$, $L=T_{r+1}$, so
+$n=L+4$. The path
+\[
+ v_i=-\sum_{j<i}f_j-2\mathbf 1_{\{i\le K\}},\qquad 1\le i\le n,
+\]
+has $v_1=-2$, $v_n=1$ and $\sum v_i d_i=-50$.
+Its steps $\Delta_i=v_i-v_{i+1}$ are $f_i-2\mathbf 1_{\{i=K\}}$.
+Here $g(n)=K+3$, $g(g(n))=H+2$. Hence the ordinary prefix through
+$K$ and $\Delta_i\le1$ suffice for Lemma~\ref{lem:anchor}(c).
+Yet $\rho_n=1$ and $\rho_i=2\rho_{i+1}+\Delta_i$ give strictly
+positive corrections throughout $[g(n),n]$, a contradiction.
+
+Thus $\beta=1$. For $m\ge2$ the digits $1-f_i$ have targets
+$(Q,n-3)$, with $Q=E(n)-G$. Write $A=u_K$, $h=u_H$.
+Summing the increments of $E$ gives
+$E(L)-E(K)=h+P(K)-P(H)$ and
+$E(n)-E(L)=2A+u_{K+1}+u_{K+2}$. Consequently
+\[
+ Q=2P(K)+5A-2h-P(H+1)+50,\qquad
+ 2P(K+1)+u_{K+1}<Q<u_{K+3}<2u_{K+2}.
+\]
+Indeed $u_{K+1}=2A-h$, $u_{K+2}=4A-3h$,
+$u_{K+3}=8A-6h-u_{H+1}$, and \eqref{eq:descent-growth}
+gives $A>18h$, $P(K)<5A/4$, $P(H)<5h/4$ and $h\ge309$.
+Above $K+2$ all digits vanish. A digit $1$ at $K+2$ would reduce
+both targets to those at $n-1$, since $E(n)-E(n-1)=u_{K+2}$.
+Padding the remaining digits with zeros up to length $n-1$ would
+give an earlier collision. Thus this digit vanishes too. The lower
+bound on $Q$ forces a $2$ at $K+1$, and
+$Q-2u_{K+1}>2P(K)$ forces a positive digit at $K$.
+If it were $1$, complementing the remaining digits below $K$
+by $d\mapsto2-d$ would give targets $(P(H+1)-50,H-3)$,
+excluded by Lemma~\ref{lem:band}. With a $2$ there instead,
+the same complement gives exactly $\mathcal W_r(H+1)$.
+All these last substitutions are reversible.
+
+\subsection*{A path with a partially constrained suffix}
+We give the induction that forces the inner block. Use an integral
+path of length $q$ with $v_1=2$, $v_2=v_3$, $\sum_{i=1}^q v_i d_i=50$,
+$\Delta_i\le1$ throughout and $|\Delta_i|\le1$ for $i<a$.
+For $q\ge15$, $a\ge10$ and $g(q)\le a+1$ its endpoint cannot be
+negative. Indeed, for $q\ge20$ reflection $v\mapsto-v$ would give a
+positive endpoint and positive corrections in the final window,
+since the reflected steps are at least $-1$. Lemma~\ref{lem:anchor}(c)
+applies as $a\ge g(q)-1\ge13$. The smaller cases are checked below.
+Under the same prefix hypotheses, successively deleting zero endpoints shows that a nondecreasing
+suffix starting at or beyond position $15$ and ending nonpositively
+vanishes throughout.
+
+We claim that for $r\ge6$, $H=T_{r-1}$, $K=T_r$,
+$T_{r-2}\le a\le H\le q\le K$ and $g(q)\le a+1$, one has
+\begin{equation}\label{eq:triangular-end}
+ v_H>0,\qquad v_i=0\quad(H<i\le q)
+\end{equation}
+provided the steps satisfy
+\[
+ \Delta_i\le0\quad(a\le i<H),\qquad
+ H<j<q,\ \Delta_j\le-2\ \Longrightarrow\
+ \Delta_H<0\ \text{ and }\ \Delta_i\le0\quad(a\le i<j).
+\]
+No lower bound on $\Delta_i$ is imposed beyond the ordinary prefix.
+
+For completeness, all finite endpoint checks use digits
+$1-\Delta_i$ on $I_q$ with targets
+$(P(q)-50+s u_q,q-4+s)$ for $s=v_q$.
+Nonnegativity and the bound of $u_{q-1}$ per digit unit imply
+$-1\le s\le2q$ by \eqref{eq:descent-growth}. Read the positions
+downwards, trying each digit from zero through the remaining digit
+sum, capped at two for $i<10$. Reject negative residuals and require
+both residuals to vanish at the end. This gives no words for
+$s=-1$ at $15\le q\le21$ or $s=0$ at $q=15$.
+For $16\le q\le21$ and $1\le s\le2q$ it also gives none when a digit
+at least three at $j>15$ requires positive digits throughout $[15,j)$
+and at least two at $15$. These checks prove \eqref{eq:triangular-end}
+for $r=6$ by stripping terminal zeros.
+
+Here is the induction step. For $r>6$ strip terminal zeros while $q>H$.
+At $q=H$ a nonpositive endpoint would force the suffix from $a$ to vanish,
+leaving an ordinary path of length $a$, contrary to
+Lemma~\ref{lem:anchor}(a). Otherwise suppose $q>H$ and $v_q>0$.
+Lemma~\ref{lem:anchor}(c) gives a last nonpositive correction at
+$p\ge g(q)$. The final-window recurrence gives $p<q$ and
+$\Delta_p\le-2$, hence $p\ge a$. Eliminating positions $q$ down
+through $p+1$ preserves the dot product and leaves, for $i\le p$,
+\[
+ w_i=v_i+\sum_{\substack{p<j\le q\\g(j)\le i}}\rho_j,\qquad
+ w_p=\rho_p\le0,\qquad
+ w_i-w_{i+1}=\Delta_i-\sum_{\substack{p<j\le q\\g(j)=i+1}}\rho_j
+ \quad(i<p).
+\]
+All corrections in these sums are positive. The residual agrees with
+$v$ through $a'=g(p+1)-1$. For $a'\le i<g(q)$ we have $w_i-w_{i+1}<\Delta_i$,
+since $g(p+1),\ldots,g(q)$ visit every integer from $a'+1$ to $g(q)$.
+The extra conditions make $w$ nondecreasing on $[a,p]$.
+Write $H'=T_{r-2}$. We have $p\ge a\ge H'\ge15$,
+$a'\ge T_{r-3}\ge10$ and $g(p)\le\min(a,a')+1$ by monotonicity.
+The endpoint argument with ordinary prefix $\min(a,a')$ therefore
+gives $w_i=0$ for $a\le i\le p$. This forces $p\le H$, since
+$p>H$ would imply $w_H-w_{H+1}\le\Delta_H<0$.
+
+Since $a\le p\le H$, we have $a'\le H'$ and $g(a)\le a'+1$.
+The residual through $a$ satisfies the hypotheses one level lower.
+Indeed $g(q)>H'$ gives nonpositive steps on
+$[a',H')$. A residual step at most $-2$ at $H'<j<a$ must have
+$j<g(q)$, since the old step was ordinary. Thus $q\ge H+3$.
+Both $H+1$ and $H+2$ then lie in $(p,q]$ and have guide $H'+1$.
+Their two positive corrections force a strictly negative step at
+$H'$, and all steps from $a'$ up to $j$ are nonpositive.
+Induction gives $w_{H'}>0$ followed by zeros through $a$.
+If $a=H'$ this contradicts $w_a=0$. Otherwise the step at $H'$
+decreased strictly from at most one, again a contradiction.
+This proves \eqref{eq:triangular-end}.
+
+\subsection*{Forcing the pivot}
+For a word in $\mathcal W_r(z)$ put $t_i=1-e_i$ on $I_K$ and
+$t_0=t_2=0$. Define
+\[
+ v_i=2-\sum_{j<i}t_j+\max(i-z,0).
+\]
+The two target equations give $v_K=1$ and $\sum v_i d_i=50$.
+The steps are $t_i$ before $z$ and $t_i-1$ thereafter.
+For $r\ge6$ use the same last interruption at $p$, now with
+$q=K$, $g(q)=H$ and ordinary prefix through $z$. We get
+$p\ge z$, $\Delta_p=-2$ and $\rho_{p+1}=1$.
+Since all later steps are at least $-2$, the recurrence forces every
+later correction to be one and every later step to be $-1$.
+
+Since $g(z)\le g(p)\le g(p+1)=a'+1$, the endpoint argument
+makes the residual vanish on $[z,p]$. Its
+restriction through $z$ satisfies \eqref{eq:triangular-end} at level
+$r$ with $a'=g(p+1)-1\in[T_{r-2},H]$. Each step on $[a',H)$ is strictly smaller than its original value.
+The steps at or above $H$ are unchanged, so the extra conditions hold. Thus $z>H$ and the step at $H$ is positive, hence
+one. All subsequent steps before $p$ vanish. Translating back to
+$e_i$ gives exactly the block of Lemma~\ref{lem:word-recursion}.
+For $r=5$ the two-target subtraction test gives $0,3,3,3,2$ words
+at $z=10,\ldots,14$, respectively, precisely the extensions of the
+three roots. The formal checks are \lean{CGGap.start\_fork},
+\lean{CGGap.wedge\_law} and \lean{CGGap.fork\_step\_iff}.
+
+\clearpage
 \begin{thebibliography}{99}
+\bibitem{AB}
+T.~Adamczewski and T.~F.~Bloom, \emph{FrontierMath Erd\H{o}s}, Appendix~B.1, Theorem~1, \href{https://arxiv.org/pdf/2609.25050#page=10}{arXiv:2609.25050} (2026).
+
+\bibitem{ShenV1}
+L.~Shen, \emph{Two-Element Extension Dichotomy for Conway--Guy Tails and a Machine-Checked Classification for $n=11$}, \href{https://arxiv.org/abs/2612.17291v1}{arXiv:2612.17291v1} (2026).
+
 \bibitem{Jung}
 H.~C.~Jung, \emph{Two Changes to Conway--Guy Sets Below Shen's Bound}, Zenodo (2026), \url{https://doi.org/10.5281/zenodo.25101201}.
 \raggedright
 
 \bibitem{Bloom-E1}
-T.~F.~Bloom, \emph{Erd\H{o}s Problem \#1}, \url{https://www.erdosproblems.com/1} (accessed December 2026).
+T.~F.~Bloom, \emph{Erd\H{o}s Problem \#1}, \url{https://www.erdosproblems.com/1} (problem catalogue).
 
 \bibitem{Bohman1996}
 T.~Bohman, \emph{A sum packing problem of Erd\H{o}s and the Conway--Guy sequence}, Proc. Amer. Math. Soc. \textbf{124} (1996), no.~12, 3627--3636. \href{https://doi.org/10.1090/S0002-9939-96-03653-2}{doi:10.1090/S0002-9939-96-03653-2}.
@@ -496,12 +1205,6 @@ S.~Costa and S.~Della Fiore, \emph{A bandwidth refinement of the Erd\H{o}s disti
 
 \bibitem{DFX2021}
 Q.~Dubroff, J.~Fox, and M.~W.~Xu, \emph{A note on the Erd\H{o}s distinct subset sums problem}, SIAM J. Discrete Math. \textbf{35} (2021), no.~1, 322--324.
-
-\bibitem{Dyson-Repo}
-P.~W.~Dyson, \emph{Distinct Subset Sum Search (\texttt{pwdyson/erdos\_1})}, GitHub repository, \url{https://github.com/pwdyson/erdos_1}.
-
-\bibitem{FormalConjectures}
-Google DeepMind, \emph{Formal Conjectures: Erd\H{o}s Problem \#1} (\texttt{ErdosProblems/1.lean}), \href{https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1.lean}{\texttt{github.com/google-deepmind/formal-conjectures}}.
 
 \bibitem{Lunnon1988}
 W.~F.~Lunnon, \emph{Integer sets with distinct subset-sums}, Math. Comp. \textbf{50} (1988), no.~181, 297--320. \href{https://doi.org/10.1090/S0025-5718-1988-0917837-5}{doi:10.1090/S0025-5718-1988-0917837-5}.
@@ -522,7 +1225,7 @@ OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, Sequ
 OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, Sequence A276661 (least maximum element of an $n$-element sum-distinct set), \url{https://oeis.org/A276661}.
 
 \bibitem{Repo}
-L.~Shen, \emph{Conway--Guy Rigidity: Machine-Checked Lean~4 Proofs for Distinct Subset Sums}, v1.0.2, GitHub repository, \url{https://github.com/s17765152890-gif/conway-guy-rigidity} (2026).
+L.~Shen, \emph{Conway--Guy Rigidity}, Lean~4 source and revision~3 supplement, GitHub repository, directory \texttt{paper/v3} (2026).
 
 \end{thebibliography}
 
