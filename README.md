@@ -4,6 +4,7 @@
 [![Lean 4.19.0](https://img.shields.io/badge/Lean-4.19.0-blue.svg)](https://lean-lang.org/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 [![Axioms: Standard Only](https://img.shields.io/badge/Axioms-Standard_Only-brightgreen.svg)](Audit.lean)
+[![Paperlane Lean: builds](https://pragyaangaur.dev/paperlane/lean/s17765152890-gif/conway-guy-rigidity.svg)](https://pragyaangaur.dev/paperlane/lean/s17765152890-gif/conway-guy-rigidity.html)
 
 **[中文文档 (README.zh-CN.md)](README.zh-CN.md)** · **[Preprint PDF (`paper/main.pdf`)](paper/main.pdf)** · **[LaTeX Source (`paper/main.tex`)](paper/main.tex) · [Revision 3 draft and proof supplement](paper/v3/README.md)**
 
